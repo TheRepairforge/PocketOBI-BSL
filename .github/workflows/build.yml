@@ -1,0 +1,69 @@
+name: Firmware build
+
+# Builds every [env:*] of platformio.ini with PlatformIO and runs the host tests
+# (tools/hostsim: the decode and verdict against recorded battery reads, and the reset
+# sequence on a fake bus) on each push and pull request. Nothing is flashed or published
+# from here; release images are built by tools/release_bins.sh.
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore:
+      - "**.md"
+      - ".github/ISSUE_TEMPLATE/**"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  platformio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-
+
+      - name: Install PlatformIO
+        run: pip install "platformio==6.2.0"
+
+      - name: Build every env
+        shell: bash
+        run: |
+          envs=$(grep -oP '^\[env:\K[^\]]+' platformio.ini)
+          failed=""
+          for env in $envs; do
+            echo "::group::pio run -e $env"
+            pio run -e "$env" || failed="$failed $env"
+            echo "::endgroup::"
+          done
+          echo "### PlatformIO" >> "$GITHUB_STEP_SUMMARY"
+          for env in $envs; do
+            case " $failed " in *" $env "*) s="FAILED" ;; *) s="ok" ;; esac
+            echo "- \`$env\`: $s" >> "$GITHUB_STEP_SUMMARY"
+          done
+          [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
+
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Decode and verdict against recorded reads
+        run: python3 tools/hostsim/test_packs.py
+
+      - name: Reset sequence on a fake bus
+        run: python3 tools/hostsim/test_reset.py

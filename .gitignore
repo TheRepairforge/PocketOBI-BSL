@@ -1,0 +1,23 @@
+# Arduino / PlatformIO build output
+build/
+*.hex
+*.bin
+*.elf
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Claude Code local session settings — per-machine, never shared.
+.claude/
+
+# Local board override (per-machine dev target, never committed — see board_config.h)
+board_local.h
+
+# Host test build output (tools/hostsim/test_reset.py)
+tools/hostsim/out/

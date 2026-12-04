@@ -1,0 +1,64 @@
+name: Bug report / build help
+description: Something doesn't work — a build that won't read a battery, a wrong reading or verdict, a crash, a display glitch.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for building PocketOBI — HiKOKI BSL! A few details up front usually let us pin the problem down in one reply.
+
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+
+  - type: input
+    id: fw-version
+    attributes:
+      label: Firmware version
+      description: Shown on the About screen. If you're not on the [latest release](https://github.com/TheRepairforge/PocketOBI-BSL/releases/latest), please try updating first. Built from source? Say which branch or commit.
+      placeholder: e.g. "v1.0.0, web flasher" or "built from main, commit abc1234"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: board
+    attributes:
+      label: Which board?
+      options:
+        - ESP32-C3 SuperMini carrier (the PocketOBI PCB)
+        - ESP32-C3 SuperMini, my own wiring
+        - CYD (ESP32-2432S028R)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: pack
+    attributes:
+      label: Battery affected
+      description: The model printed on the battery, and its rough age.
+      placeholder: e.g. "BSL36A18, 2020"
+
+  - type: textarea
+    id: screen
+    attributes:
+      label: What the screen shows
+      description: The exact text and values — e.g. "No pack", a verdict, cell voltages that look wrong. A photo of the screen helps.
+
+  - type: markdown
+    attributes:
+      value: |
+        **A photo of your wiring helps a lot** — you can drag an image straight into the "What happens" box above.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you post
+      options:
+        - label: I checked my wiring against the Wiring section of the README.
+        - label: I searched existing issues for the same problem.
