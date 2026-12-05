@@ -3,7 +3,7 @@
 All notable changes to PocketOBI-BSL, the HiKOKI BSL (MultiVolt) firmware line of PocketOBI.
 Versioned independently of the Makita PocketOBI firmware and of the PackScope desktop app.
 
-## [1.0.0] — 2026-12-05 — First public release
+## [1.0.0] — 2026-12-04 — First public release
 
 A standalone reader and diagnostic tool for HiKOKI MultiVolt slide packs: a small box with a screen
 and a rotary encoder (or a touch screen), no PC needed.
