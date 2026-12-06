@@ -2,7 +2,7 @@
 
 **PocketOBI — HiKOKI BSL.** A standalone handheld reader / diagnostic tool for **HiKOKI
 MultiVolt** battery packs (18 V / 36 V slide-pack, BSL-series): a small box with a screen, no
-PC needed. It shows pack state (two-bank cell voltages, temperatures, charge count) and a
+PC needed. It shows pack state (two-bank cell voltages, temperature, charge count) and a
 four-state verdict — **HEALTHY / UNLOCK / CHECK / HARDWARE FIX** — so a still-good pack held back by a
 false lockout is not thrown away, while a real fault is reported honestly.
 
@@ -21,6 +21,15 @@ companion app, never re-guessed.
 - License: **PolyForm Noncommercial 1.0.0** (see `LICENSE`).
 - Support the project: [Ko-fi](https://ko-fi.com/therepairforge).
 - `gammeId = 4` in the shared bridge contract (opcode `0x02` → `[PROTOCOL_VERSION, gammeId, cellCount]`).
+
+## See it, get it
+
+- **Video:** [My Makita battery tool now works on HiKOKI! Time to save some batteries](https://youtu.be/eqWX17eT-5o)
+  (four locked packs, four outcomes).
+- **What it reads, wiring, the reset:** <https://therepairforge.github.io/hikoki-bsl/>
+- **Flash it from your browser** (Chrome or Edge on a computer): <https://therepairforge.github.io/pocketobi/#flash-bsl>
+- **On a PC:** [PackScope](https://github.com/TheRepairforge/PackScope/releases/latest) 2.0 and later reads these
+  packs over the PC bridge, keeps a history of every reading, and can run the lockout reset through the device.
 
 ## Status
 
