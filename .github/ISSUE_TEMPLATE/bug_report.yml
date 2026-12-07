@@ -13,6 +13,7 @@ body:
     attributes:
       label: What happens
       description: What did you expect, and what did you get instead?
+      placeholder: e.g. "The screen shows 'No pack' whenever I connect a battery. I expected it to read the cells."
     validations:
       required: true
 
@@ -50,6 +51,14 @@ body:
       label: What the screen shows
       description: The exact text and values — e.g. "No pack", a verdict, cell voltages that look wrong. A photo of the screen helps.
 
+  - type: textarea
+    id: serial
+    attributes:
+      label: Serial / COMM_DEBUG output
+      description: |
+        Optional but very helpful. Build with `COMM_DEBUG` set to `1` (in `pocketobi_bsl.h`), flash, open the serial monitor at 115200 **with PackScope closed**, and paste what it prints when you read the battery. It tells us at once whether the battery does not answer at all (wiring) or answers with garbage (contact or timing).
+      render: shell
+
   - type: markdown
     attributes:
       value: |
@@ -60,5 +69,6 @@ body:
     attributes:
       label: Before you post
       options:
-        - label: I checked my wiring against the Wiring section of the README.
+        - label: I checked my wiring against the Wiring section of the README, identifying pins by their GPIO label, not by physical position.
+        - label: I tried unplugging and re-seating the battery and reading again.
         - label: I searched existing issues for the same problem.

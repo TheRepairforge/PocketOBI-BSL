@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: General questions & showing off your build
+  - name: Questions & help
+    url: https://github.com/TheRepairforge/PocketOBI-BSL/discussions/categories/q-a
+    about: Not sure it's a bug? Ask in Discussions — build questions, which battery is supported, how to read a verdict.
+  - name: Show off your build
+    url: https://github.com/TheRepairforge/PocketOBI-BSL/discussions/categories/show-and-tell
+    about: Built one, or rescued a battery? Share it in Discussions.
+  - name: YouTube channel
     url: https://www.youtube.com/channel/UCQL_-pcIEkrDPyljl3QPzcw
-    about: For general chat, questions, or to show a battery you rescued, the YouTube channel is the friendliest place.
+    about: The videos, and general chat in the comments.

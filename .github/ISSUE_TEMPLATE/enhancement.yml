@@ -1,0 +1,44 @@
+name: Enhancement / feature request
+description: An idea to improve PocketOBI — HiKOKI BSL — a feature, a UI change, a new battery supported, better docs.
+title: "[Enhancement] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! PocketOBI stays deliberately focused — a standalone reader that helps decide whether a battery is worth saving — so not every suggestion fits, but they're all welcome and read.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What would you like PocketOBI — HiKOKI BSL to do?
+      placeholder: e.g. "Show the cycle count on the Dashboard page."
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: What problem does it solve?
+      description: The situation where you'd reach for this. This matters more than the feature itself — it often points to a simpler solution.
+      placeholder: e.g. "I sort batteries by wear before testing and have to page to Usage each time."
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Firmware / UI
+        - Hardware / PCB / enclosure
+        - Documentation
+        - Support for another battery model
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: Sketches, links, a photo, how you'd expect it to look — all optional.
