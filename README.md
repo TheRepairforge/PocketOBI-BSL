@@ -80,9 +80,18 @@ to the battery over four wires: two that send, one that listens, and ground. The
 ### On the CYD
 
 The CYD (ESP32-2432S028R) has only two free signal pins on its `CN1` connector, so `V` is not driven by a
-pin: one transistor makes it from `LS`, on a small perfboard between the CYD and the battery.
+pin: one transistor makes it from `LS`, on a small board between the CYD and the battery. Two ways to build it,
+same circuit, same firmware (the `cyd` build):
 
-| Battery terminal | CYD `CN1` | On the perfboard |
+- **The CYD adapter board** (the one the CYD case is drawn for): a 25 × 16 mm PCB, ready to order with its
+  Gerbers as a [PCBWay project](https://www.pcbway.com/project/shareproject/PocketOBI_BSL_CYD_adapter_PCB_for_the_HiKOKI_MultiVolt_battery_diagnostic_tool_c0436e99.html).
+  Parts: Q1 MMBT3904 (SOT-23), R1 4.7 kΩ, R2 10 kΩ, R3 2.2 kΩ (0805, sized for hand-soldering), and two 4-pin
+  2.54 mm headers. `J1` (marked `CYD CN1`) takes the CYD cable: GND, IO22, IO27, 3.3V, as printed beside it.
+  `J2` (marked `PACK`) takes the battery wires in the battery's own order: `T`, `V`, `LS`, `−`.
+  The board has not read a battery yet; the same stage on a perfboard has.
+- **A perfboard**, with the same parts in through-hole, wired as below.
+
+| Battery terminal | CYD `CN1` | On the adapter / perfboard |
 |---|---|---|
 | `T` (the battery answers) | IO22 | 4.7 kΩ pull-up to 3V3 |
 | `LS` (the reader sends) | IO27 | wired straight through, and to the transistor's 10 kΩ |
