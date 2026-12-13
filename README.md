@@ -20,7 +20,8 @@ locked packs, four outcomes, and how the tool decides.
 **→ [The build guide](docs/BUILD_GUIDE.md)**: every step in order, from bare board to first reading, with a check
 at the end of each step. Three paths: the carrier board v2.1, a spare Makita PocketOBI v1 board, or a CYD.
 
-- **How to build it, on video:** coming soon.
+- **How to build it, on video:** [Locked HiKOKI battery? Build the tool that reads it and can unlock it!](https://youtu.be/fMwiSUdIvqA):
+  both versions, rotary knob and touchscreen (CYD), from parts to flashing.
 - **What it reads, wiring, the reset:** <https://therepairforge.github.io/hikoki-bsl/>
 - **Flash it from your browser** (Chrome or Edge on a computer): <https://therepairforge.github.io/pocketobi/#flash-bsl>
 - **On a PC:** [PackScope](https://github.com/TheRepairforge/PackScope/releases/latest) 2.0 and later reads these

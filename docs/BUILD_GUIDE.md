@@ -9,6 +9,8 @@ ends in one verdict, and when a still-good battery is only held back by a lockou
 This guide takes one path from start to finish. Do the steps in order; each one ends with a check, and you do
 not go further until the check passes.
 
+**On video:** [the whole build, both versions](https://youtu.be/fMwiSUdIvqA), from parts to flashing.
+
 > **Not affiliated with or endorsed by Koki Holdings (HiKOKI).** "HiKOKI", "MultiVolt" and the BSL model names
 > are their trademarks, used here only to say which batteries this works with.
 
@@ -530,6 +532,7 @@ What it never does:
 
 - **On a PC:** [PackScope](https://github.com/TheRepairforge/PackScope/releases/latest) 2.0 and later reads the
   battery through the device, keeps a history of every reading, and can run the reset through it.
+- **Watch it built:** [the build video](https://youtu.be/fMwiSUdIvqA), rotary knob and CYD versions.
 - **See it working:** [the video](https://youtu.be/eqWX17eT-5o), four locked batteries, four outcomes.
 - **The project page:** <https://therepairforge.github.io/hikoki-bsl/>
 - **The source, the wiring reference, the build from source:**
