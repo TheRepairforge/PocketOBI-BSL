@@ -8,13 +8,19 @@ pack held back by a false lockout is not thrown away, while a real fault is repo
 > **Not affiliated with or endorsed by Koki Holdings (HiKOKI).** "HiKOKI", "MultiVolt" and
 > the BSL model names are their trademarks, used here only to describe pack compatibility.
 
+## What it does
+
+[![My Makita battery tool now works on HiKOKI! Time to save some batteries](https://img.youtube.com/vi/eqWX17eT-5o/maxresdefault.jpg)](https://youtu.be/eqWX17eT-5o)
+
+[**My Makita battery tool now works on HiKOKI! Time to save some batteries**](https://youtu.be/eqWX17eT-5o): four
+locked packs, four outcomes, and how the tool decides.
+
 ## Build one
 
 **→ [The build guide](docs/BUILD_GUIDE.md)**: every step in order, from bare board to first reading, with a check
 at the end of each step. Three paths: the carrier board v2.1, a spare Makita PocketOBI v1 board, or a CYD.
 
-- **Video:** [My Makita battery tool now works on HiKOKI! Time to save some batteries](https://youtu.be/eqWX17eT-5o)
-  (four locked packs, four outcomes).
+- **How to build it, on video:** coming soon.
 - **What it reads, wiring, the reset:** <https://therepairforge.github.io/hikoki-bsl/>
 - **Flash it from your browser** (Chrome or Edge on a computer): <https://therepairforge.github.io/pocketobi/#flash-bsl>
 - **On a PC:** [PackScope](https://github.com/TheRepairforge/PackScope/releases/latest) 2.0 and later reads these

@@ -59,14 +59,14 @@ bottom in the same order. `C+`, `+` and `LD` stay free.
 
 ### Tools
 
-> Where to buy each part: the [parts list in the README](https://github.com/TheRepairforge/PocketOBI-BSL#parts). Its shop links are affiliate
-> links: buying through them supports the project, at no extra cost to you.
+> The shop links in this guide are affiliate links: buying through them supports the project, at no extra
+> cost to you.
 
-- [ ] A soldering iron with a fine tip (FNIRSI HS-03, portable), solder,
-  flux
-- [ ] A **multimeter** (continuity and resistance modes). You will use it before every power-up.
+- [ ] A soldering iron with a fine tip ([FNIRSI HS-03, portable](https://www.fnirsi.com/products/hs-03?sca_ref=12258778.elt3r1xkqk7sL7sV&utm_source=af&utm_medium=12258778&utm_campaign=standard-affiliate-commission)), [solder](https://s.click.aliexpress.com/e/_c4BJj91Z),
+  [flux](https://s.click.aliexpress.com/e/_c322KCTX)
+- [ ] A **[multimeter](https://s.click.aliexpress.com/e/_c3dXrpSX)** (continuity and resistance modes). You will use it before every power-up.
 - [ ] Side cutters, wire strippers, a loupe (to inspect the joints), hot glue or small cable ties (strain relief)
-- [ ] A little heat-shrink tube for the battery-side tabs. Optional: a crimping tool for them (or solder them)
+- [ ] A little heat-shrink tube for the battery-side tabs. Optional: a [crimping tool](https://s.click.aliexpress.com/e/_c3p0vHRr) for them (or solder them)
 - [ ] A screwdriver for the four M3 case screws
 - [ ] Path B on a board already built: desoldering braid or a solder pump. Path C, adapter board: fine tweezers.
 - [ ] A computer with **Chrome or Edge**, and a USB cable that carries **data** (not a charge-only cable)
@@ -95,9 +95,9 @@ on, the three paths meet again.
 - [ ] **The board.** The ready-to-order project on PCBWay has the Gerbers attached:
   [PocketOBI-BSL carrier v2.1 on PCBWay](https://www.pcbway.com/project/shareproject/PocketOBI_BSL_HiKOKI_MultiVolt_battery_diagnostic_tool_ESP32_C3_carrier_PCB_v_6c3b5b9e.html).
   The same board serves the Makita build; you build it in its **HiKOKI population**.
-- [ ] **ESP32-C3 SuperMini** (usually delivered with its header
+- [ ] **[ESP32-C3 SuperMini](https://s.click.aliexpress.com/e/_c39VtIA1)** (usually delivered with its header
   pins and two 1x8 female headers).
-- [ ] **2.4" ST7789 TFT + EC11 rotary encoder** module (the 12-pin
+- [ ] **[2.4" ST7789 TFT + EC11 rotary encoder](https://s.click.aliexpress.com/e/_c3gDEVBj)** module (the 12-pin
   two-in-one module; usually delivered with its header pins and a 1x12 female header).
 - [ ] Only if they were not in the bags: female headers, 2.54 mm, two 1x8 and one 1x12.
 - [ ] Resistors, through-hole: **one 4.7 kΩ**, **two 100 Ω**.
@@ -389,13 +389,13 @@ Two 3D-printable cases, one per board. PLA or ABS, 0.4 mm nozzle, nothing else s
 
 For either case (carrier for paths A and B, CYD for path C), the same hardware:
 
-- [ ] Four M3 brass threaded inserts, M3 × L5 × OD4 (sold in packs)
+- [ ] Four [M3 brass threaded inserts](https://s.click.aliexpress.com/e/_c3JQ7a4D), M3 × L5 × OD4 (sold in packs)
 - [ ] Four **M3 × 8 mm** screws
 
 Carrier case only: the button cover (`coverbutton-final`, the plate around the knob). It clips into the top;
 a drop of cyanoacrylate glue keeps it there for good.
 
-For both: four 7.8 mm male connectors, the battery-side tabs
+For both: four [7.8 mm male connectors](https://s.click.aliexpress.com/e/_c3p1OCxj), the battery-side tabs
 ([step 8](#8-the-battery-side)).
 
 Put it together:
@@ -417,7 +417,7 @@ Put it together:
 ## 8. The battery side
 
 The bottom of the printed case is the battery holder: it slides onto the battery like a tool does, on the
-battery's own rails. In its floor sits a row of **four flat metal tabs** (7.8 mm male connectors), one per terminal used. When the battery
+battery's own rails. In its floor sits a row of **four flat metal tabs** ([7.8 mm male connectors](https://s.click.aliexpress.com/e/_c3p1OCxj)), one per terminal used. When the battery
 slides home, each tab enters the slot of its terminal.
 
 ![The underside of the case: the rails and the four tabs](img/carrier-05.jpg)
