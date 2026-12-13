@@ -122,3 +122,14 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+## Fritzing parts (the wiring drawings in `docs/img/`: `bsl_carrier_wiring.png`, `cyd_npn_wiring.png`, `cyd_npn_perfboard.png`)
+
+The board and component graphics in these drawings come from the Fritzing parts library, under the Creative
+Commons Attribution-ShareAlike 3.0 license (CC BY-SA 3.0); the drawings that use them are shared under the same
+license. The battery drawing and the wire layout are ours.
+
+  https://github.com/fritzing/fritzing-parts
+  https://creativecommons.org/licenses/by-sa/3.0/
