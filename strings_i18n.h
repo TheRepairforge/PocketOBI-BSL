@@ -10,13 +10,15 @@
 // an accented letter is 2 bytes. Japanese, Korean, Simplified and Traditional Chinese
 // are build variants behind ENABLE_JA/KO/ZH/ZH_TW (DECISIONS.md D19/D33/D41/D58/D70/D72): they are NOT
 // STRTAB columns, their strings live in strings_<lang>.h and only exist in those builds; Vietnamese
-// (D50) is strings_vi.h behind ENABLE_VI, also outside STRTAB, so this table stays four-wide.
+// (D50) is strings_vi.h behind ENABLE_VI, Polish (id 9, D77) strings_pl.h behind ENABLE_PL and Russian
+// (id 10, D78) strings_ru.h behind ENABLE_RU and Bulgarian (id 11) strings_bg.h behind ENABLE_BG,
+// also outside STRTAB, so this table stays four-wide.
 // LANG_COUNT = the four columns below. The language ids are PINNED (D58), the same as PocketOBI's:
 // they are saved in NVS, so a new language takes the next free number and never shifts another
 // one. Which ones the user can pick is the build's LANG_AVAIL[] (cjk_render.h).
 
 enum Lang { LANG_EN = 0, LANG_FR = 1, LANG_DE = 2, LANG_ES = 3, LANG_COUNT = 4,
-            LANG_JA = 4, LANG_KO = 5, LANG_VI = 6, LANG_ZH = 7, LANG_ZH_TW = 8 };
+            LANG_JA = 4, LANG_KO = 5, LANG_VI = 6, LANG_ZH = 7, LANG_ZH_TW = 8, LANG_PL = 9, LANG_RU = 10, LANG_BG = 11 };
 const char* const LANG_CODE[LANG_COUNT] = { "EN", "FR", "DE", "ES" };
 
 enum StrId {

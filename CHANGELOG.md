@@ -3,6 +3,20 @@
 All notable changes to PocketOBI-BSL, the HiKOKI BSL (MultiVolt) firmware line of PocketOBI.
 Versioned independently of the Makita PocketOBI firmware and of the PackScope desktop app.
 
+## [1.1.0] — 2026-12-18 — Polish, Russian and Bulgarian
+
+### Added
+- Polish, Russian and Bulgarian in the standard build (Settings > Language: EN, FR, DE, ES, PL, RU,
+  BG), the same language set as PocketOBI. Words shared with PocketOBI are reused from it; the HiKOKI-only lines
+  and the tool categories are ours and provisional, a native review is welcome. The Asia build is
+  unchanged.
+
+### Fixed
+- **CYD (touch): calibrating with Flip screen on no longer leaves the touch inverted.** The calibration
+  already measured the rotated screen and the flip was then applied a second time. The calibration is
+  now stored for the unrotated panel, so it stays right when Flip screen is toggled later. If you
+  calibrated with Flip screen on, run Calibrate once more after updating.
+
 ## [1.0.0] — 2026-12-04 — First public release
 
 A standalone reader and diagnostic tool for HiKOKI MultiVolt slide packs: a small box with a screen

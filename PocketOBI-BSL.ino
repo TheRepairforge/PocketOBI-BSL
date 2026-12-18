@@ -37,6 +37,9 @@
 #include "strings_zh.h"   // STRTAB_ZH, only when ENABLE_ZH=1
 #include "strings_zh_tw.h" // STRTAB_ZH_TW, only when ENABLE_ZH_TW=1
 #include "strings_vi.h"   // STRTAB_VI, only when ENABLE_VI=1
+#include "strings_pl.h"   // STRTAB_PL, only when ENABLE_PL=1
+#include "strings_ru.h"   // STRTAB_RU, only when ENABLE_RU=1
+#include "strings_bg.h"   // STRTAB_BG, only when ENABLE_BG=1
 
 // ---------- Hardware singletons ----------
 PocketTFT tft = PocketTFT(&SPI, TFT_CS, TFT_DC, TFT_RST);
@@ -75,6 +78,15 @@ const char* tr(StrId id) {   // prototype in pocketobi_bsl.h
 #endif
 #if ENABLE_VI
   if (lang == LANG_VI) return STRTAB_VI[id] ? STRTAB_VI[id] : STRTAB[id][LANG_EN];
+#endif
+#if ENABLE_PL
+  if (lang == LANG_PL) return STRTAB_PL[id] ? STRTAB_PL[id] : STRTAB[id][LANG_EN];
+#endif
+#if ENABLE_RU
+  if (lang == LANG_RU) return STRTAB_RU[id] ? STRTAB_RU[id] : STRTAB[id][LANG_EN];
+#endif
+#if ENABLE_BG
+  if (lang == LANG_BG) return STRTAB_BG[id] ? STRTAB_BG[id] : STRTAB[id][LANG_EN];
 #endif
   return STRTAB[id][lang < LANG_COUNT ? lang : LANG_EN];   // a language with no branch above: never past the table
 }

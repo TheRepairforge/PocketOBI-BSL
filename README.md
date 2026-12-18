@@ -60,10 +60,10 @@ A spare **Makita PocketOBI v1** board (path B) takes the same SuperMini and scre
 
 ## Status
 
-Version 1.0.0 reads a **real pack** and runs the full **decode → verdict → UI** chain; during development it was
+The firmware reads a **real pack** and runs the full **decode → verdict → UI** chain; during development it was
 tested on about ten packs: BSL36A18, BSL36B18 (36 V MultiVolt) and BSL1820M (18 V). The battery's charge-level
 button must be pressed before a read: it wakes the battery's management board. UI languages: English, French,
-German and Spanish in the standard build; English, Japanese, Korean, Simplified and Traditional Chinese and
+German, Spanish, Polish, Russian and Bulgarian in the standard build; English, Japanese, Korean, Simplified and Traditional Chinese and
 Vietnamese in the Asia build (see [Build](#build)).
 
 A 36 V MultiVolt pack is two 5S banks: **only bank L exposes its five cells, bank H is a total only**, so the
@@ -157,11 +157,18 @@ Both toolchains build the one root source tree (no mirror):
   On Boot: Enabled*. To build for the CYD without editing tracked files, drop a
   `board_local.h` next to `board_config.h` with `#define POCKETOBI_BSL_BOARD BOARD_CYD`.
 - **PlatformIO** — `pio run -e esp32-c3` (shipping target) or `pio run -e cyd`.
+- **Standard build (English, French, German, Spanish, Polish, Russian, Bulgarian)** — the two envs above, and the
+  Arduino IDE build with no language define. Settings > Language cycles EN, FR, DE, ES, PL, RU, BG. The
+  Polish, Russian and Bulgarian words shared with PocketOBI are reused from it; the HiKOKI-only lines and the tool
+  categories are our own translations, **not reviewed by a native speaker**; corrections are welcome.
+  Drop one with `-D ENABLE_PL=0`, `-D ENABLE_RU=0` or `-D ENABLE_BG=0` in the env's `build_flags` (Arduino
+  IDE: `#define ENABLE_PL 0` etc. in `board_local.h`); dropping both Russian and Bulgarian also takes the
+  Cyrillic letters out of the image.
 - **Asia build (English, Japanese, Korean, Simplified and Traditional Chinese, Vietnamese)** —
   `pio run -e esp32-c3-asia` / `-e cyd-asia` (`ENABLE_CJK=1 ENABLE_EU=0 ENABLE_VI=1`; in the Arduino IDE
   put `#define ENABLE_CJK 1`, `#define ENABLE_EU 0` and `#define ENABLE_VI 1` in `board_local.h`; drop a
   CJK language with `#define ENABLE_KO 0` etc., like PocketOBI). Settings > Language then cycles EN, JA,
-  KO, ZH, TW, VI; French, German and Spanish are not offered in this build.
+  KO, ZH, TW, VI; French, German, Spanish, Polish, Russian and Bulgarian are not offered in this build.
   The Chinese and Vietnamese wording shared with PocketOBI comes from its native translators; the
   HiKOKI-only lines, and the Japanese and Korean text, are best-effort translations **not reviewed by a
   native speaker**; corrections are welcome. Debug, PC Bridge and About stay in English. The generated

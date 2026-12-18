@@ -725,8 +725,9 @@ static void drawLauncherTile(int i) {
                : (i == 1) ? COL_ORANGE : (i == 2) ? COL_ACCENT : COL_CYAN;
   tft.drawBitmap(cx - ICON_W / 2, y + 6, ic, ICON_W, ICON_H, icc);
   if (i == 0) {   // Battery: V + verdict under the icon (verdict colour)
-    char ms[32];
+    char ms[48];    // 2-byte script: RU "НУЖНА РАЗБЛОКИРОВКА" alone is 37 bytes
     if (bat.valid) { snprintf(ms, sizeof(ms), "%.1fV %s", bat.packV, verdictText(verdict));
+                      if (txtW(ms, 1) > tw - 8) snprintf(ms, sizeof(ms), "%s", verdictText(verdict));  // too wide (RU, BG): verdict only (as PocketOBI)
                       tft.setTextColor(verdictColor(verdict)); }
     else           { snprintf(ms, sizeof(ms), "%s", tr(S_NO_PACK)); tft.setTextColor(COL_MUTED); }
     tft.setFont(NULL); tft.setTextSize(1);

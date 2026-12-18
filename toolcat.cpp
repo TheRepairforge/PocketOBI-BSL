@@ -11,6 +11,9 @@
 #include "toolcat_zh.h"   // TOOLCAT_ZH, only when ENABLE_ZH=1
 #include "toolcat_zh_tw.h" // TOOLCAT_ZH_TW, only when ENABLE_ZH_TW=1
 #include "toolcat_vi.h"   // TOOLCAT_VI, only when ENABLE_VI=1
+#include "toolcat_pl.h"   // TOOLCAT_PL, only when ENABLE_PL=1
+#include "toolcat_ru.h"   // TOOLCAT_RU, only when ENABLE_RU=1
+#include "toolcat_bg.h"   // TOOLCAT_BG, only when ENABLE_BG=1
 
 enum ToolCategory : uint8_t { TC_UNKNOWN = 0,
   TC_DEMO_HAMMER,
@@ -117,6 +120,18 @@ static_assert(sizeof(TOOLCAT_ZH_TW) / sizeof(TOOLCAT_ZH_TW[0]) == TC_COUNT,
 static_assert(sizeof(TOOLCAT_VI) / sizeof(TOOLCAT_VI[0]) == TC_COUNT,
               "toolcat_vi.h: one entry per category, in TOOL_CATEGORY_NAME order");
 #endif
+#if ENABLE_PL
+static_assert(sizeof(TOOLCAT_PL) / sizeof(TOOLCAT_PL[0]) == TC_COUNT,
+              "toolcat_pl.h: one entry per category, in TOOL_CATEGORY_NAME order");
+#endif
+#if ENABLE_RU
+static_assert(sizeof(TOOLCAT_RU) / sizeof(TOOLCAT_RU[0]) == TC_COUNT,
+              "toolcat_ru.h: one entry per category, in TOOL_CATEGORY_NAME order");
+#endif
+#if ENABLE_BG
+static_assert(sizeof(TOOLCAT_BG) / sizeof(TOOLCAT_BG[0]) == TC_COUNT,
+              "toolcat_bg.h: one entry per category, in TOOL_CATEGORY_NAME order");
+#endif
 
 struct ToolCatEntry { uint16_t id; uint8_t cat; };
 // 187 entries, 38 unique categories. IDs 1-36 = Old-protocol tool line (not seen on MultiVolt
@@ -203,6 +218,15 @@ static const char* catName(int cat) {
 #endif
 #if ENABLE_VI
   if (lang == LANG_VI) return TOOLCAT_VI[cat];
+#endif
+#if ENABLE_PL
+  if (lang == LANG_PL) return TOOLCAT_PL[cat];
+#endif
+#if ENABLE_RU
+  if (lang == LANG_RU) return TOOLCAT_RU[cat];
+#endif
+#if ENABLE_BG
+  if (lang == LANG_BG) return TOOLCAT_BG[cat];
 #endif
   return TOOL_CATEGORY_NAME[cat][lang < LANG_COUNT ? lang : LANG_EN];   // ids past STRTAB: never out of bounds
 }

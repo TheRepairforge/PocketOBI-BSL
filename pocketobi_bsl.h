@@ -29,9 +29,9 @@
 // The numeric triplet is the single source of truth reported by the PC bridge
 // (interface-version query); keep FW_VERSION consistent with it.
 #define FW_VER_MAJOR 1
-#define FW_VER_MINOR 0
+#define FW_VER_MINOR 1
 #define FW_VER_PATCH 0
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.1.0"
 
 // Companion-app compatibility-contract version. Shared with PocketOBI (the one
 // real cross-brand interface, DECISIONS.md D25): the bridge opcode 0x02 answers

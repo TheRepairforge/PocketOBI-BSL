@@ -360,6 +360,14 @@ void calibrateTouch() {
   tcXR = rawYR + (rawYR - rawYL) * M / spanX;
   tcYT = rawXT - (rawXB - rawXT) * M / spanY;
   tcYB = rawXB + (rawXB - rawXT) * M / spanY;
+  // The targets were drawn in the rotated frame, so with cfgFlip on the four ends above already hold
+  // the 180-degree turn, and mapTouch() would apply it a second time. Swapping each pair stores the
+  // unflipped mapping: map(r, b, a) == W-1 - map(r, a, b). NVS then always holds the panel's own frame,
+  // and toggling Flip afterwards needs no new calibration.
+  if (cfgFlip) {
+    int t = tcXL; tcXL = tcXR; tcXR = t;
+    t = tcYT; tcYT = tcYB; tcYB = t;
+  }
   prefs.putInt("tcXL", tcXL); prefs.putInt("tcXR", tcXR);
   prefs.putInt("tcYT", tcYT); prefs.putInt("tcYB", tcYB);
   tft.fillScreen(COL_BG);
