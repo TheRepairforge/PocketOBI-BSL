@@ -1,4 +1,22 @@
-# PocketOBI-BSL
+<div align="center">
+
+<img src="docs/logo.png" alt="PocketOBI logo" width="480">
+
+<h2>HiKOKI BSL</h2>
+
+**A standalone, screen-based reader and diagnostic tool for HiKOKI MultiVolt batteries (18 V / 36 V, BSL series)** — no PC required.
+
+[![Release](https://img.shields.io/github/v/release/TheRepairforge/PocketOBI-BSL?label=release&color=2f81f7)](https://github.com/TheRepairforge/PocketOBI-BSL/releases)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm--NC--1.0.0-blue)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-ESP32--C3%20%7C%20CYD-lightgrey)](#wiring)
+[![Build with](https://img.shields.io/badge/build-Arduino%20%7C%20PlatformIO-blue)](#build)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support%20the%20project-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/therepairforge)
+
+[Website](https://therepairforge.github.io/hikoki-bsl/) · [What it does](#what-it-does) · [Build guide](docs/BUILD_GUIDE.md) · [Parts](#parts) · [Status](#status) · [Wiring](#wiring) · [Lockout reset](#the-lockout-reset) · [Enclosure](#enclosure) · [Build](#build) · [License](LICENSE)
+
+</div>
+
+---
 
 **PocketOBI — HiKOKI BSL.** A handheld reader for **HiKOKI MultiVolt** battery packs (18 V / 36 V slide-pack,
 BSL series): a small box with a screen, no PC needed. It shows cell voltages, temperature, charge count, the error
