@@ -76,7 +76,7 @@ const char* const STRTAB_JA[] = {
   /*S_ACT_REPAIR_SENSOR*/    "温度センサを修理", // EN: "Repair temp sensor"
   /*S_ACT_REPLACE_CELL*/     "セルを交換", // EN: "Replace cell group"
   /*S_ACT_REBALANCE*/        "低速充電して再確認", // EN: "Slow-charge, recheck"
-  /*S_ACT_CHECK_FUSE*/       "ヒューズ/パック確認", // EN: "Check fuse / pack"
+  /*S_ACT_CHECK_FUSE*/       "再読込・続けば開封", // EN: "Re-read; if set, open" -- OURS, provisional
   /*S_ACT_SCRAP*/            "復旧は困難", // EN: "Likely unrecoverable"
   /*S_RESET_LIKELY*/         "リセット: 解除見込み", // EN: "Reset: should clear"
   /*S_RESET_NA*/             "リセット: ロックなし", // EN: "Reset: no lockout"
@@ -226,6 +226,17 @@ const char* const STRTAB_JA[] = {
   /*S_T_CENTRE_BACK*/        "中央＝戻る", // EN: "Centre: back"
   /*S_NO_FAULT_HIST*/        "異常なし・ログ確認", // EN: "No fault, see log" -- OURS, provisional
   /*S_SUSPECT_BANKGAP*/      "バンク間の不均衡", // EN: "Banks out of balance" -- OURS, provisional
+  /*S_ACT_MEASURE_H*/       "バンクHのセルを測定", // EN: "Measure bank H cells" -- OURS, provisional
+  /*S_RES_RELOCKS_H*/       "再ロック: バンクHのセル低下?", // EN: "Re-locks: a bank H cell may be low" -- OURS, provisional
+  /*S_CE_SILENT_W*/         "データなし", // EN: "NO DATA" -- OURS, provisional
+  /*S_CE_SILENT_L2*/        "T線がLow", // EN: "T line held low" -- OURS, provisional
+  /*S_CE_NOBUS_TIP*/        "LEDボタンなし: 非対応", // EN: "No LED button: not supported" -- OURS, provisional
+  /*S_CE_OLD_W*/            "非対応", // EN: "NOT SUPPORTED" -- OURS, provisional
+  /*S_CE_OLD_L2*/           "旧プロトコルのパック", // EN: "Older pack protocol" -- OURS, provisional
+  /*S_CE_OLD_NEXT*/         "このパックはまだ読めません", // EN: "This pack is not read here yet" -- OURS, provisional
+  /*S_CE_PARTIAL_W*/       "読込不完全", // EN: "READ INCOMPLETE" -- OURS, provisional
+  /*S_CE_PARTIAL_L2*/      "応答あり・読込失敗", // EN: "Pack answered, a read failed" -- OURS, provisional
+  /*S_CONNECT_MSG*/        "接続中...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_JA) / sizeof(STRTAB_JA[0]) == S_COUNT,
               "strings_ja.h: one entry per StrId, in enum order");

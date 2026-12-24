@@ -29,9 +29,9 @@
 // The numeric triplet is the single source of truth reported by the PC bridge
 // (interface-version query); keep FW_VERSION consistent with it.
 #define FW_VER_MAJOR 1
-#define FW_VER_MINOR 1
+#define FW_VER_MINOR 2
 #define FW_VER_PATCH 0
-#define FW_VERSION "1.1.0"
+#define FW_VERSION "1.2.0"
 
 // Companion-app compatibility-contract version. Shared with PocketOBI (the one
 // real cross-brand interface, DECISIONS.md D25): the bridge opcode 0x02 answers
@@ -173,7 +173,7 @@ struct MVBatteryData {
   uint32_t workTime18BrushlessS = 0; // R1010[10,11,12]
   uint32_t workTime18BrushS = 0;   // R1010[13,14,15]
 
-  bool     fuseBlown = false;      // R1004[25] > 0
+  bool     fuseBlown = false;      // R1004[25] > 0: the fuse FLAG; not proof of a blown fuse (#90)
   uint8_t  brokenMask = 0;         // R1004[20] live lockout/broken flag (0x80 = locked)
   // Any live lock byte other than R1004[20] set (lockFlags[] below, index 3 excepted).
   bool     lockOther = false;
@@ -316,6 +316,13 @@ extern const int settingsCount;
 extern uint8_t resetMaskBefore, resetMaskAfter;
 extern bool resetApplied;
 extern uint8_t resetStatus;
+// What the Result screen says under the run, taken when the run ends (#94 B3): the verdict of the
+// pack as read after the run (V_UNKNOWN when nothing was read after a write), the next step when the
+// lock survived, and whether the #91 bank H line applies. The screen reads only these, so a later
+// change of `bat` / `verdict` (a bridge reset, a run that ended mute) never shows under this run.
+extern uint8_t resetVerdictAfter;
+extern uint16_t resetNextAfter;
+extern bool resetRelockHAfter;
 
 // Settings / NVS (PocketOBI-BSL.ino)
 extern Preferences prefs;

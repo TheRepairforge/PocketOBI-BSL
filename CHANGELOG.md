@@ -3,6 +3,43 @@
 All notable changes to PocketOBI-BSL, the HiKOKI BSL (MultiVolt) firmware line of PocketOBI.
 Versioned independently of the Makita PocketOBI firmware and of the PackScope desktop app.
 
+## [1.2.0] — 2026-12-24 — Clearer no-answer screens, safer reset check
+
+### Changed
+- A 36 V pack whose lock comes back after a full reset run, while every cell it reports and both
+  bank totals look fine, now says a cell of bank H may be low: bank H reports only its total, so a
+  single low cell there is invisible on the screen. The next step reads "Measure bank H cells"
+  instead of "Likely unrecoverable". The 18 V line keeps the plain re-lock message.
+- The fuse flag (`R1004[25]`) no longer reads as a blown fuse: its action is "Re-read; if set,
+  open" (the pack stays a hardware fault and the reset is still refused).
+- When the pack does not answer, the error screen now tells apart a T line held low with no data
+  (press the LED button; a pack with no LED button is not supported; check the wiring) and a pack
+  that answers an older protocol (not supported yet) from the plain "no response" case.
+- "Connecting..." is shown while a battery is being read, at power-up too, instead of a screen that
+  looks frozen for a few seconds.
+- New strings in every language; the Polish, Russian, Bulgarian, Japanese, Korean, Chinese and
+  Vietnamese ones are ours and provisional.
+
+### Fixed
+- A missed `R1016` read no longer counts as "seventh lock byte clear": the read tries again, a pack
+  that answered `R1016` earlier gives no reading rather than a wrong one, and a reset asks for
+  `R1016` again before it writes and before it reports a clear. A reset could report "Cleared"
+  while `R1016[69]` was still set. The retry checks first that the same pack is still there. It
+  adds a few seconds to each reading of a pack that never answers `R1016`.
+- A pack that answers the wake but then misses a register now shows "Read incomplete" instead of
+  "No response", also when the wake before a retry fails.
+- Reset: an `R1016[69]` bit seen for the first time after the write (the pack had not answered
+  `R1016` before it) no longer ends the run as "Still locked" with a fault recorded against the
+  pack; the outcome is unknown, shown as "Read incomplete", and the next reading judges it. The Debug screen shows `--` for
+  the seventh lock byte when `R1016` was not read.
+- The Repair screen no longer says "No lockout flag set" on a locked pack the reset does not apply
+  to (it locked again, or it has a hardware fault): it says "Reset won't clear" and why.
+- PC bridge: a register read whose wake gets no answer returns "no reply" at once, instead of
+  trying the register on a silent bus.
+- The reset result screen shows what the run left: after a write with no answer afterwards it no
+  longer shows the verdict read before the write as the verdict now, and a later re-read (a bridge
+  reset) no longer changes the result of the run on screen.
+
 ## [1.1.0] — 2026-12-18 — Polish, Russian and Bulgarian
 
 ### Added

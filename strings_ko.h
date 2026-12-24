@@ -77,7 +77,7 @@ const char* const STRTAB_KO[] = {
   /*S_ACT_REPAIR_SENSOR*/    "온도 센서 수리", // EN: "Repair temp sensor"
   /*S_ACT_REPLACE_CELL*/     "셀 교체", // EN: "Replace cell group"
   /*S_ACT_REBALANCE*/        "저속 충전 후 재확인", // EN: "Slow-charge, recheck"
-  /*S_ACT_CHECK_FUSE*/       "퓨즈/팩 확인", // EN: "Check fuse / pack"
+  /*S_ACT_CHECK_FUSE*/       "재측정, 계속되면 분해", // EN: "Re-read; if set, open" -- OURS, provisional
   /*S_ACT_SCRAP*/            "복구 어려움", // EN: "Likely unrecoverable"
   /*S_RESET_LIKELY*/         "초기화: 해제 예상", // EN: "Reset: should clear"
   /*S_RESET_NA*/             "초기화: 잠금 없음", // EN: "Reset: no lockout"
@@ -227,6 +227,17 @@ const char* const STRTAB_KO[] = {
   /*S_T_CENTRE_BACK*/        "가운데: 뒤로", // EN: "Centre: back"
   /*S_NO_FAULT_HIST*/        "고장 없음, 로그 확인", // EN: "No fault, see log" -- OURS, provisional
   /*S_SUSPECT_BANKGAP*/      "뱅크 간 불균형", // EN: "Banks out of balance" -- OURS, provisional
+  /*S_ACT_MEASURE_H*/       "뱅크 H 셀 측정", // EN: "Measure bank H cells" -- OURS, provisional
+  /*S_RES_RELOCKS_H*/       "재잠금: 뱅크 H 셀 저전압?", // EN: "Re-locks: a bank H cell may be low" -- OURS, provisional
+  /*S_CE_SILENT_W*/         "데이터 없음", // EN: "NO DATA" -- OURS, provisional
+  /*S_CE_SILENT_L2*/        "T 라인 Low", // EN: "T line held low" -- OURS, provisional
+  /*S_CE_NOBUS_TIP*/        "LED 버튼 없음: 미지원", // EN: "No LED button: not supported" -- OURS, provisional
+  /*S_CE_OLD_W*/            "미지원", // EN: "NOT SUPPORTED" -- OURS, provisional
+  /*S_CE_OLD_L2*/           "구형 팩 프로토콜", // EN: "Older pack protocol" -- OURS, provisional
+  /*S_CE_OLD_NEXT*/         "이 팩은 아직 읽을 수 없음", // EN: "This pack is not read here yet" -- OURS, provisional
+  /*S_CE_PARTIAL_W*/       "읽기 불완전", // EN: "READ INCOMPLETE" -- OURS, provisional
+  /*S_CE_PARTIAL_L2*/      "응답 있음, 읽기 실패", // EN: "Pack answered, a read failed" -- OURS, provisional
+  /*S_CONNECT_MSG*/        "연결 중...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_KO) / sizeof(STRTAB_KO[0]) == S_COUNT,
               "strings_ko.h: one entry per StrId, in enum order");

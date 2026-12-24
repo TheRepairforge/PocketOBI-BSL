@@ -1,6 +1,6 @@
 # hostsim: the reset path on a PC
 
-Compiles the firmware's real `reset.cpp`, `decode.cpp`, `verdict.cpp` and `errclass.cpp` with
+Compiles the firmware's real `reset.cpp`, `decode.cpp`, `verdict.cpp`, `errclass.cpp` and `bridge.cpp` with
 `MV_RESET_ENABLED=1` against `shim/` (empty Arduino/display headers) and a fake pack bus, then runs
 scripted packs through `resetLockoutEx()` and `computeVerdict()`:
 
@@ -10,7 +10,9 @@ The fake bus answers `mvWake()` / `mvReadRegister()` from register arrays and de
 frames back from the levels `reset.cpp` drives on `MV_TX_PIN`, so a counted write is exactly what
 would leave the board. Scenarios: pack swapped mid-run, mute reads after a write, the fresh-read gate
 (dead cell, fuse, internal short, no error log), other lock flags of `R1004[17..22]`, hold reads,
-the survived-pack refusal, the write record the bridge cooldown reads.
+the survived-pack refusal, the write record the bridge cooldown reads, a missed R1016 read (#94 B1),
+the bridge's `0x10` read after a failed wake (#94 B2, `serviceBridge()` fed through a fake `Serial`).
+`CXX="g++ -DHOSTSIM_NO_READ_STATE"` skips the checks that need `mvLastRead` (decode.h).
 
 `--fw-dir <tree> --old-api` runs the same checks against an older tree (the checks that need the
 newer `reset.h` API are skipped), to show which ones it fails.

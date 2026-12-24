@@ -203,7 +203,7 @@ float mvSocPct(float bankV) {
 
 // Top-down, first match wins.
 //
-//   V_FAULT (hardware fix)  if any of: fuse blown; critical over-charge {8,9,108,109};
+//   V_FAULT (hardware fix)  if any of: fuse flag set (R1004[25]: a flag, not proof of a blown fuse); critical over-charge {8,9,108,109};
 //     dead exposed cell (<CELL_V_DEAD); bank-L imbalance or bank-to-bank (L vs H) spread
 //     > DIFF_BAD; a broken-mask flag that SURVIVES a reset (rule 5 / F5 — the honest
 //     limit; only true after a bench reset attempt, maskSurvivedReset).
@@ -366,7 +366,7 @@ StrId verdictAction(const MVBatteryData &b, Verdict v) {
     case V_FAULT:      break;
     default:           return S_ACT_INVESTIGATE;   // V_UNKNOWN (no pack)
   }
-  if (b.fuseBlown) return S_ACT_CHECK_FUSE;
+  if (b.fuseBlown) return S_ACT_CHECK_FUSE;                     // a flag, not proof of a blown fuse: re-read first
   if (b.criticalOverCharge) return S_ACT_SCRAP;                 // over-charge / over-voltage
   for (int i = 0; i < b.cellCountL; i++) if (b.cellL[i] < CELL_V_DEAD) return S_ACT_REPLACE_CELL;
   if (b.cellSpreadL > DIFF_BAD) return S_ACT_REBALANCE;
@@ -375,5 +375,21 @@ StrId verdictAction(const MVBatteryData &b, Verdict v) {
     if (fabsf(avgL - avgH) > DIFF_BAD) return S_ACT_REBALANCE;
   }
   if (b.codeFault) return (b.faultFam == MVF_TEMP_SENSOR) ? S_ACT_REPAIR_SENSOR : S_ACT_SCRAP;
+  if (mvRelockHiddenBank(b, v)) return S_ACT_MEASURE_H;         // #91: 36 V, re-locked, visible cells fine
   return S_ACT_SCRAP;                                           // F5 re-locked / hard lock
+}
+
+// The re-lock is the FIRST cause verdictReason() names (so no dead cell, spread, bank-to-bank gap,
+// fuse flag or fault code was found first), and the pack has a hidden bank (36 V).
+// Only when no set bit is over-voltage, temperature or current class: a low cell does not explain
+// those, and a live over-voltage bit says a cell is high, not low.
+bool mvRelockHiddenBank(const MVBatteryData &b, Verdict v) {
+  if (v != V_FAULT || b.is18V || verdictReason(b, v) != S_FAULT_RELOCK) return false;
+  for (int i = 0; i < 7; i++)
+    for (int bit = 0; bit < 8; bit++) {
+      if (!((b.lockFlags[i] >> bit) & 1)) continue;
+      MvLockClass c = mvLockBitClass(i, bit);
+      if (c == LC_OVERVOLT || c == LC_THERMAL || c == LC_CURRENT) return false;
+    }
+  return true;
 }

@@ -73,7 +73,7 @@ const char* const STRTAB_BG[] = {
   /*S_ACT_REPAIR_SENSOR*/    "Поправи сензора", // EN: "Repair temp sensor"
   /*S_ACT_REPLACE_CELL*/     "Смени клетките", // EN: "Replace cell group"
   /*S_ACT_REBALANCE*/        "Бавен заряд, тест", // EN: "Slow-charge, recheck" -- PocketOBI "бавен заряд, тест"
-  /*S_ACT_CHECK_FUSE*/       "Провери предпазителя", // EN: "Check fuse / pack"
+  /*S_ACT_CHECK_FUSE*/       "Чети пак; има - отвори", // EN: "Re-read; if set, open"
   /*S_ACT_SCRAP*/            "Вероятно за брак", // EN: "Likely unrecoverable"
   /*S_RESET_LIKELY*/         "Нулиране: ще помогне", // EN: "Reset: should clear"
   /*S_RESET_NA*/             "Нулиране: няма заключ.", // EN: "Reset: no lockout"
@@ -223,6 +223,17 @@ const char* const STRTAB_BG[] = {
   /*S_T_CENTRE_BACK*/        "Център: назад", // EN: "Centre: back"
   /*S_NO_FAULT_HIST*/        "ОК, виж лога", // EN: "No fault, see log"
   /*S_SUSPECT_BANKGAP*/      "Дисбаланс на секциите", // EN: "Banks out of balance"
+  /*S_ACT_MEASURE_H*/        "Измери клетки секция H", // EN: "Measure bank H cells"
+  /*S_RES_RELOCKS_H*/        "Пак заключва: ниска клетка сек. H?", // EN: "Re-locks: a bank H cell may be low"
+  /*S_CE_SILENT_W*/          "НЯМА ДАННИ", // EN: "NO DATA"
+  /*S_CE_SILENT_L2*/         "Линия T е на ниско ниво", // EN: "T line held low"
+  /*S_CE_NOBUS_TIP*/         "Без LED бутон: не се поддържа", // EN: "No LED button: not supported"
+  /*S_CE_OLD_W*/             "НЕ СЕ ПОДДЪРЖА", // EN: "NOT SUPPORTED"
+  /*S_CE_OLD_L2*/            "По-стар протокол", // EN: "Older pack protocol"
+  /*S_CE_OLD_NEXT*/          "Този пакет още не се чете тук", // EN: "This pack is not read here yet"
+  /*S_CE_PARTIAL_W*/         "НЕПЪЛНО ЧЕТЕНЕ", // EN: "READ INCOMPLETE" -- = PocketOBI
+  /*S_CE_PARTIAL_L2*/        "Има отговор, четенето неуспешно", // EN: "Pack answered, a read failed" -- = PocketOBI
+  /*S_CONNECT_MSG*/        "Свързване...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_BG) / sizeof(STRTAB_BG[0]) == S_COUNT,
               "strings_bg.h: one entry per StrId, in enum order");

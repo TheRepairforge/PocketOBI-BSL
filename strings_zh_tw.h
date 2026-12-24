@@ -78,7 +78,7 @@ const char* const STRTAB_ZH_TW[] = {
   /*S_ACT_REPAIR_SENSOR*/    "維修溫度感測器", // EN: "Repair temp sensor" -- OURS, provisional
   /*S_ACT_REPLACE_CELL*/     "更換電芯組", // EN: "Replace cell group" -- OURS, provisional
   /*S_ACT_REBALANCE*/        "緩慢充電後複查", // EN: "Slow-charge, recheck" -- OURS, provisional
-  /*S_ACT_CHECK_FUSE*/       "檢查保險絲 / 電池", // EN: "Check fuse / pack" -- OURS, provisional
+  /*S_ACT_CHECK_FUSE*/       "重新讀取；仍在則拆開", // EN: "Re-read; if set, open" -- OURS, provisional
   /*S_ACT_SCRAP*/            "可能無法修復", // EN: "Likely unrecoverable" -- OURS, provisional
   /*S_RESET_LIKELY*/         "重設：應可清除", // EN: "Reset: should clear" -- OURS, provisional
   /*S_RESET_NA*/             "重設：未鎖定", // EN: "Reset: no lockout" -- OURS, provisional
@@ -228,6 +228,17 @@ const char* const STRTAB_ZH_TW[] = {
   /*S_T_CENTRE_BACK*/        "中央：返回", // EN: "Centre: back" -- OURS, provisional
   /*S_NO_FAULT_HIST*/        "無故障，見記錄", // EN: "No fault, see log" -- OURS, provisional
   /*S_SUSPECT_BANKGAP*/      "組間不平衡", // EN: "Banks out of balance" -- OURS, provisional
+  /*S_ACT_MEASURE_H*/       "測量H組電芯", // EN: "Measure bank H cells" -- OURS, provisional
+  /*S_RES_RELOCKS_H*/       "再次鎖定：H組電芯可能過低", // EN: "Re-locks: a bank H cell may be low" -- OURS, provisional
+  /*S_CE_SILENT_W*/         "無資料", // EN: "NO DATA" -- OURS, provisional
+  /*S_CE_SILENT_L2*/        "T線被拉低", // EN: "T line held low" -- OURS, provisional
+  /*S_CE_NOBUS_TIP*/        "無LED按鈕：不支援", // EN: "No LED button: not supported" -- OURS, provisional
+  /*S_CE_OLD_W*/            "不支援", // EN: "NOT SUPPORTED" -- OURS, provisional
+  /*S_CE_OLD_L2*/           "舊版電池協定", // EN: "Older pack protocol" -- OURS, provisional
+  /*S_CE_OLD_NEXT*/         "暫不能讀取此電池", // EN: "This pack is not read here yet" -- OURS, provisional
+  /*S_CE_PARTIAL_W*/       "讀取不完整", // EN: "READ INCOMPLETE" -- OURS, provisional
+  /*S_CE_PARTIAL_L2*/      "有回應，讀取失敗", // EN: "Pack answered, a read failed" -- OURS, provisional
+  /*S_CONNECT_MSG*/        "連接中...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_ZH_TW) / sizeof(STRTAB_ZH_TW[0]) == S_COUNT,
               "strings_zh_tw.h: one entry per StrId, in enum order");

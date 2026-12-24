@@ -14,7 +14,9 @@
 #include "decode.h"
 #include "verdict.h"
 #include "reset.h"
+#include "bridge.h"
 #include <cmath>
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -22,6 +24,17 @@ MVBatteryData bat;
 Verdict verdict = V_UNKNOWN;
 const char* tr(StrId) { return ""; }
 const char* trEn(StrId) { return ""; }
+
+// ---------------- USB serial + screen, for bridge.cpp ----------------
+static std::deque<uint8_t> g_rx;                // PC -> device
+static std::vector<uint8_t> g_txBytes;          // device -> PC
+int HostSerial::available() { return (int)g_rx.size(); }
+int HostSerial::peek() { return g_rx.empty() ? -1 : g_rx.front(); }
+int HostSerial::read() { if (g_rx.empty()) return -1; int b = g_rx.front(); g_rx.pop_front(); return b; }
+size_t HostSerial::write(uint8_t b) { g_txBytes.push_back(b); return 1; }
+HostSerial Serial;
+int lastRenderedState = -1;
+void render() {}
 
 // ---------------- clock + TX pin ----------------
 static unsigned long g_ms = 0, g_us = 0;
@@ -53,6 +66,7 @@ void delayMicroseconds(unsigned int us) {
 struct Pack {
   std::vector<long> r1001, r1003, r1004, r1009, r1010, r1016;   // r1016 empty = does not answer
   bool mute1016AfterWrite = false;   // R1016 stops answering once the pack has been written
+  int fail1016 = 0;             // the next N R1016 reads get no valid frame (bench: #3 missed one, 2026-12-01)
   int clearAfter = -1;          // R1012 writes after which R1004[20] reads 0 (-1 = never)
   int clearAllAfter = -1;       // R1012 writes after which R1004[17..22] all read 0 (-1 = never)
   int setOtherIdx = -1;         // on that clear, also set R1004 field [idx] = setOtherVal
@@ -66,6 +80,7 @@ static int g_cur_pack = 0;
 static int g_totalWrites = 0, g_badFrames = 0;
 static int g_swapAfter = -1;                    // total writes after which pack B is attached
 static int g_muteAfter = -1, g_muteSkip = 0, g_muteCount = 0;   // wakes failing after N writes
+static int g_swapAtWake = -1, g_wakes = 0;     // the N-th wake since attach() finds pack B
 static bool g_lastWakeOk = false;
 static int g_relockAtWake = -1;                 // the N-th wake after the last write sets R1004[20] again
 static int g_wakesSinceWrite = 0;
@@ -90,15 +105,20 @@ static void onFrame(const std::string &f) {
 bool mvIsCanned() { return false; }
 bool mvWake() {
   bool ok = true;
+  if (++g_wakes == g_swapAtWake) g_cur_pack = 1;
   if (g_totalWrites > 0 && ++g_wakesSinceWrite == g_relockAtWake) g_pack[g_cur_pack].r1004[19] = 0x80;
   if (g_muteAfter >= 0 && g_totalWrites >= g_muteAfter) {
     if (g_muteSkip > 0) g_muteSkip--;
     else if (g_muteCount > 0) { g_muteCount--; ok = false; }
   }
   g_lastWakeOk = ok;
+  mvLastWake = ok ? MW_OK : MW_MUTE;
   return ok;
 }
+uint8_t mvLastWake = MW_OK;                    // protocol.cpp is not linked: the fake wake sets it
+static int g_reads = 0;                         // mvReadRegister() calls, answered or not
 int mvReadRegister(int reg, long *out, int maxN) {
+  g_reads++;
   if (!g_lastWakeOk) return -1;
   Pack &p = g_pack[g_cur_pack];
   const std::vector<long> *v = nullptr;
@@ -108,7 +128,10 @@ int mvReadRegister(int reg, long *out, int maxN) {
     case 1004: v = &p.r1004; break;
     case 1009: v = &p.r1009; break;
     case 1010: v = &p.r1010; break;
-    case 1016: if (p.r1016.empty() || (p.mute1016AfterWrite && p.writes > 0)) return -1; v = &p.r1016; break;
+    case 1016:
+      if (p.r1016.empty() || (p.mute1016AfterWrite && p.writes > 0)) return -1;
+      if (p.fail1016 > 0) { p.fail1016--; return -1; }
+      v = &p.r1016; break;
     default: return -1;
   }
   int n = (int)v->size() < maxN ? (int)v->size() : maxN;
@@ -186,6 +209,14 @@ static const char *desc(const Run &r) {
   snprintf(g_buf, sizeof g_buf, "status %d before 0x%02X after 0x%02X, writes A %d B %d, bad frames %d",
            (int)r.st, r.before, r.after, g_pack[0].writes, g_pack[1].writes, g_badFrames);
   return g_buf;
+}
+
+// One 0x10 register read through serviceBridge(), as PackScope frames it; returns the response bytes.
+static std::vector<uint8_t> bridge10(int reg) {
+  g_rx.clear(); g_txBytes.clear();
+  for (uint8_t b : std::initializer_list<uint8_t>{0x01, 0x02, 0x00, 0x10, (uint8_t)(reg >> 8), (uint8_t)(reg & 0xFF)}) g_rx.push_back(b);
+  serviceBridge();
+  return g_txBytes;
 }
 
 int main() {
@@ -477,6 +508,119 @@ int main() {
     attach(a);
     Run r = runReset();
     check("review: R1016 mute after a write is not CLEARED", r.st != RS_CLEARED && r.after == 0xFF, desc(r));
+  }
+  // ---- #94 B1: a missed R1016 read never stands for "R1016[69] clear" ----
+  {   // the reset's fresh read misses R1016 (and its retry); the write clears R1004 only
+    Flags f; f.f21 = 0x10;
+    Pack a = makePack(2, 60, CELLS_OK, f); a.clearAllAfter = 12;
+    a.r1016 = zeros(70); a.r1016[68] = 0x02; a.fail1016 = 2;
+    attach(a);
+    Run r = runReset();
+    check("B1: R1016 missed on the fresh read, R1016[69] still armed: not CLEARED",
+          r.st != RS_CLEARED && (r.after & 0x02), desc(r));
+  }
+  {   // a read that misses R1016 once tries again: a pack locked by R1016[69] alone is not HEALTHY
+    Pack a = makePack(2, 61, CELLS_OK, Flags()); a.r1016 = zeros(70); a.r1016[68] = 0x02; a.fail1016 = 1;
+    Verdict v = readVerdict(a);
+    check("B1: R1016 missed once is read again, R1016[69] alone stays REPAIRABLE",
+          v == V_REPAIRABLE && bat.answered1016);
+  }
+#ifndef HOSTSIM_NO_READ_STATE   // mvLastRead (decode.h, #94 B1); defined to run these lines on an older tree
+  {   // a pack that answered R1016 this session and misses it now: no reading, and the screen knows it answered
+    Pack a = makePack(2, 62, CELLS_OK, Flags()); a.r1016 = zeros(70); a.r1016[68] = 0x02;
+    readVerdict(a);
+    g_pack[0].fail1016 = 2;
+    bool ok = readAllData();
+    check("B1: a pack that answered R1016 and misses it now gives no reading (MR_PARTIAL)",
+          !ok && mvLastRead == MR_PARTIAL);
+  }
+  {   // R1016 first seen inside a reset run is remembered: a later read that misses it gives no reading
+    Flags f; f.f21 = 0x10;
+    Pack a = makePack(2, 67, CELLS_OK, f); a.clearAllAfter = 12;
+    a.r1016 = zeros(70); a.r1016[68] = 0x02; a.fail1016 = 2;   // the fresh read misses it twice
+    attach(a);
+    runReset();
+    g_pack[0].fail1016 = 2;
+    bool ok = readAllData();
+    check("B1 review: R1016 seen during a run, then missed on a re-read: no reading (MR_PARTIAL)",
+          !ok && mvLastRead == MR_PARTIAL);
+  }
+  {   // a validated but short R1016 frame: the seventh byte is unknown, no reading
+    Pack a = makePack(2, 63, CELLS_OK, Flags()); a.r1016 = zeros(40);
+    attach(a);
+    bool ok = readAllData();
+    check("B1: a short R1016 frame gives no reading (MR_PARTIAL)", !ok && mvLastRead == MR_PARTIAL);
+  }
+  {   // a pack that never answers R1016 (the sw-18 BSL36A18) still reads, byte 7 = 0
+    attach(makePack(2, 64, CELLS_OK, Flags()));
+    bool ok = readAllData();
+    check("B1: a pack without R1016 still reads", ok && !bat.answered1016 && mvLastRead == MR_OK);
+  }
+  {   // #94 B-1: R1016 missed, then the re-wake before its retry fails: the pack answered, never "no response"
+    Pack a = makePack(2, 68, CELLS_OK, Flags()); a.r1016 = zeros(70); a.fail1016 = 1;
+    attach(a);
+    g_muteAfter = 0; g_muteSkip = 1; g_muteCount = 2;      // first wake answers, the re-wake and its retry do not
+    bool ok = readAllData();
+    check("B-1: R1016 missed and the re-wake fails: the comm-error screen says READ INCOMPLETE",
+          !ok && mvLastRead == MR_PARTIAL && mvCommErrorClass() == CE_PARTIAL);
+  }
+  {   // 1.2.0 review: one missed re-wake does not cost a pack without R1016 its reading
+    attach(makePack(2, 72, CELLS_OK, Flags()));
+    g_muteAfter = 0; g_muteSkip = 1; g_muteCount = 1;
+    bool ok = readAllData();
+    check("review 1.2.0: a pack without R1016 still reads when the re-wake misses once", ok && mvLastRead == MR_OK);
+  }
+  {   // 1.2.0 review: pack A (no R1016) swapped for B before the R1016 retry: B's byte is never A's
+    Pack b = makePack(2, 74, CELLS_OK, Flags()); b.r1016 = zeros(70); b.r1016[68] = 0x02;
+    attach(makePack(2, 73, CELLS_OK, Flags()), b);
+    g_wakes = 0; g_swapAtWake = 2;
+    bool ok = readAllData();
+    check("review 1.2.0: a pack swapped before the R1016 retry gives no reading", !ok && mvLastRead == MR_PARTIAL);
+    g_swapAtWake = -1;
+    attach(makePack(2, 73, CELLS_OK, Flags()));
+    ok = readAllData();
+    check("review 1.2.0: ... and pack A is not remembered as answering R1016", ok);
+  }
+#endif
+  {   // ... and its reset still clears on R1004 alone
+    Flags f; f.f21 = 0x10;
+    Pack a = makePack(2, 66, CELLS_OK, f); a.clearAllAfter = 12;
+    attach(a);
+    Run r = runReset();
+    check("B1: a pack without R1016 still clears", r.st == RS_CLEARED, desc(r));
+  }
+  {   // #94 B-2: R1016 missed until the write, then R1016[69] seen on the hold reads: not a new lock
+    Flags f; f.f21 = 0x10;
+    Pack a = makePack(2, 69, CELLS_OK, f); a.clearAllAfter = 1;
+    a.r1016 = zeros(70); a.r1016[68] = 0x01; a.fail1016 = 3;   // fresh x2 and the pre-write read miss it
+    attach(a);
+    Run r = runReset();
+    MVBatteryData probe = bat;
+    check("B-2: R1016[69] first seen after the pre-write read: not SURVIVED, nothing recorded",
+          r.st != RS_SURVIVED && r.st != RS_CLEARED && !resetSurvivedFor(probe) && !bat.maskSurvivedReset, desc(r));
+#ifndef HOSTSIM_NO_READ_STATE
+    check("review 1.2.0: ... and the screen is told the pack answered", resetLastRefusal() == RR_LATE_LOCK, desc(r));
+#endif
+  }
+  {   // ... but R1004 re-locking on the same hold read is still a re-lock
+    Flags f; f.f21 = 0x10;
+    Pack a = makePack(2, 71, CELLS_OK, f); a.clearAllAfter = 1;
+    a.r1016 = zeros(70); a.r1016[68] = 0x01; a.fail1016 = 3;
+    attach(a); g_relockAtWake = 2;                            // the after-read is clear, the first hold read relocks
+    Run r = runReset();
+    check("B-2: R1004 re-locks with a late R1016[69]: still SURVIVED", r.st == RS_SURVIVED, desc(r));
+    g_relockAtWake = -1;
+  }
+  // ---- #94 B2: the bridge's 0x10 read honours its wake ----
+  {   // a mute pack: the failed wake answers the no-reply sentinel at once, no register read on a dead bus
+    attach(makePack(2, 70, CELLS_OK, Flags()));
+    g_muteAfter = 0; g_muteCount = 1;                     // the next wake gets no answer
+    g_reads = 0;
+    std::vector<uint8_t> rsp = bridge10(1004);
+    check("B2: bridge read after a failed wake answers no-reply without reading the bus",
+          rsp == std::vector<uint8_t>({0x10, 1, 0xFF}) && g_reads == 0);
+    rsp = bridge10(1004);                                 // the pack answers again: woken, read
+    check("B2: ... and the next request wakes again and reads it", rsp.size() == 3 + 2 * 25 && rsp[2] == 25);
   }
   {   // SOC estimate breakpoints
     check("soc: 14.5 V -> 0 %, 17.93 V -> 40 %, 20.25 V -> 100 %",

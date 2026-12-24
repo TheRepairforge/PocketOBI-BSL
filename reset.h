@@ -58,7 +58,8 @@ bool resetLockout(ResetProgressFn progress = nullptr);
 //   RS_NOTHING     no lockout flag was set, so nothing was written.
 //   RS_NO_PACK     the pack did not answer. after == 0: before any write (nothing was written);
 //                  after == 0xFF: it was written, then never answered again, another pack answered
-//                  instead, or no hold read confirmed a clear (outcome unknown).
+//                  instead, no hold read confirmed a clear, or R1016[69] was first read, set,
+//                  after the write (RR_LATE_LOCK): outcome unknown.
 //   RS_BAD_REQUEST refused, nothing written: the request lacked the confirm byte (bridge), the bridge
 //                  cooldown, or the gate below (resetLastRefusal(): another pack than expected, a
 //                  pack that already survived a run, or a verdict rated RC_NONE / RC_FUTILE).
@@ -85,13 +86,15 @@ ResetStatus resetLockoutEx(uint8_t &before, uint8_t &after, ResetProgressFn prog
                            const ResetExpect *expect = nullptr);
 
 // Why the last resetLockoutEx() answered RS_BAD_REQUEST (display only; the wire keeps the one
-// status, D53 pt 3). RR_NONE after any other status.
+// status, D53 pt 3). RR_NONE after any other status, but for RR_LATE_LOCK.
 enum ResetRefusal : uint8_t {
   RR_NONE = 0,
   RR_PACK_CHANGED,     // the pack attached is not the one expected / just read: nothing written
   RR_SURVIVED,         // this pack already survived a run this session
-  RR_GATE              // the fresh verdict rates the reset RC_NONE or RC_FUTILE (hardware fault,
+  RR_GATE,             // the fresh verdict rates the reset RC_NONE or RC_FUTILE (hardware fault,
                        // nothing to clear, or a live over-voltage bit)
+  RR_LATE_LOCK         // not a refusal: RS_NO_PACK / after 0xFF where the pack DID answer, and gave
+                       // R1016[69] set for the first time after the write (outcome unknown)
 };
 ResetRefusal resetLastRefusal();
 

@@ -128,13 +128,19 @@ static void rstDumpRegisters(const char *tag) {
 // read the verdict uses; [6] = R1016[69], read only when the pack answered R1016 on the fresh read).
 // The run starts, stops and is judged on all of them; `m20` = R1004[20] is kept for the log.
 // valid = false if the pack didn't answer.
+// try1016: on a pack that has not answered R1016 in this run, ask it anyway (#94 B1): the fresh read
+// may have missed it, and a clear judged on R1004 alone would hide an armed R1016[69]. Done on the
+// read before the first write and on the hold reads that confirm a clear; once R1016 answers, it is
+// required on every later read of the run.
 struct RstState { bool valid; uint8_t model; char serial[16]; uint8_t m20; uint8_t lk[7]; };
-static bool rstRead1016 = false;              // the pack answered R1016 on the run's fresh read
-static RstState rstReadState() {
+static bool rstRead1016 = false;              // the pack answered R1016 in this run (fresh read or since)
+static RstState rstReadState(bool try1016 = false) {
   RstState s;
   s.valid = false; s.model = 0; s.serial[0] = 0; s.m20 = 0;
   memset(s.lk, 0, sizeof(s.lk));
+  mvLastRead = MR_OK;                         // a failed wake is mvLastWake's to explain (never a stale partial)
   if (!mvWake()) return s;
+  mvLastRead = MR_PARTIAL;                    // the pack answered the wake: any miss below is a partial read
   long f[80];
   int nf = mvReadRegister(1001, f, 80);
   if (nf <= 2) return s;
@@ -147,12 +153,19 @@ static RstState rstReadState() {
   if (nf <= 21) return s;
   s.m20 = (uint8_t)f[19];
   mvLockFlagsFrom(f, nf, s.model, s.lk);
-  if (rstRead1016) {
-    // This pack answered R1016 on the fresh read: a miss now is a failed read, never "byte 6 clear".
+  if (rstRead1016 || try1016) {
+    // Answered R1016 in this run: a miss now is a failed read, never "byte 6 clear". Not answered
+    // yet: a miss leaves it a pack without R1016; a validated frame too short for [69] is a failed read.
     nf = mvReadRegister(1016, f, 80);
-    if (nf <= 68) return s;
-    s.lk[6] = mvLockByte(f[68]);
+    if (nf > 68) {
+      s.lk[6] = mvLockByte(f[68]);
+      if (!rstRead1016) mvNote1016Seen(s.model, s.serial);   // a later Diagnose read must not miss it silently
+      rstRead1016 = true;
+    } else if (rstRead1016 || nf >= 0) {
+      return s;
+    }
   }
+  mvLastRead = MR_OK;
   s.valid = true;
   RST_LOG("   lock bytes R1004[17..22] R1016[69] = %02X %02X %02X %02X %02X %02X  %02X\n",
           s.lk[0], s.lk[1], s.lk[2], s.lk[3], s.lk[4], s.lk[5], s.lk[6]);
@@ -167,8 +180,10 @@ static bool rstSamePack(const RstState &s, uint8_t model, const char *serial) {
 static bool rstIsClear(const RstState &s) { return !mvAnyLock(s.lk); }
 // A bit that was not set when the run started: not the lock this run was gated on, so stop
 // writing; never CLEARED.
-static bool rstNewLock(const RstState &s, const RstState &pre) {
-  for (int i = 0; i < 7; i++) if (s.lk[i] & ~pre.lk[i]) return true;
+// pre1016: R1016 answered by the pre-write read; if not, pre.lk[6] is unknown, not 0, and byte 7
+// is no evidence of a new lock (#94 B-2).
+static bool rstNewLock(const RstState &s, const RstState &pre, bool pre1016) {
+  for (int i = 0; i < (pre1016 ? 7 : 6); i++) if (s.lk[i] & ~pre.lk[i]) return true;
   return false;
 }
 // The mask reported in before / after: the OR of the seven lock bytes (0 = no lock).
@@ -233,12 +248,16 @@ ResetStatus resetLockoutEx(uint8_t &before, uint8_t &after, ResetProgressFn prog
   idSerial[sizeof(idSerial) - 1] = 0;
 
   // 2. Right before the first write: the same pack, still locked, and no over-voltage bit.
-  RstState pre = rstReadState();
+  RstState pre = rstReadState(true);          // asks R1016 even if the fresh read missed it (B1)
   if (!pre.valid) return RS_NO_PACK;          // mute: nothing was written
   if (!rstSamePack(pre, idModel, idSerial)) return rstRefuse(RR_PACK_CHANGED);
   if (rstIsClear(pre)) { before = 0; return RS_NOTHING; }
   if (mvLockOverVolt(pre.lk)) return rstRefuse(RR_GATE);
   before = rstMask(pre);
+  // Did the pre-write read get R1016[69]? If not (a pack never seen answering it, missed again), its
+  // seventh byte is unknown, not 0: a bit seen there later says nothing about what the write did.
+  const bool pre1016 = rstRead1016;
+  bool late1016 = false;                      // R1016[69] set, first answered after the pre-write read
 
   // 3. apply -> re-wake -> re-read -> retry, as the bench run that cleared the pack: ONE application
   //    is not reliable (the bench control showed it), repeated ones cleared it. Every application is
@@ -256,7 +275,7 @@ ResetStatus resetLockoutEx(uint8_t &before, uint8_t &after, ResetProgressFn prog
       last = s;
       lastFresh = true;                       // a valid read of this pack since the last application
       if (rstIsClear(s)) { cleared = true; break; }
-      if (rstNewLock(s, pre)) { otherAppeared = true; break; }   // a lock we did not gate on
+      if (rstNewLock(s, pre, pre1016)) { otherAppeared = true; break; }   // a lock we did not gate on
     }
     if (progress) progress(attempt + 1, MV_RESET_ATTEMPTS);
     RST_LOG("attempt %d/%d\n", attempt + 1, MV_RESET_ATTEMPTS);
@@ -273,7 +292,7 @@ ResetStatus resetLockoutEx(uint8_t &before, uint8_t &after, ResetProgressFn prog
     lastFresh = true;
     // A bit that was not set at the start (another flag, or R1004[20] turned into another value):
     // not the lock this run was gated on, so stop writing; never CLEARED.
-    if (rstNewLock(a, pre)) { otherAppeared = true; break; }
+    if (rstNewLock(a, pre, pre1016)) { otherAppeared = true; break; }
     cleared = rstIsClear(a);
   }
 
@@ -282,12 +301,19 @@ ResetStatus resetLockoutEx(uint8_t &before, uint8_t &after, ResetProgressFn prog
   int heldReads = 0;
   for (int i = 0; cleared && !swapped && i < RST_HOLD_READS; i++) {
     delay(RST_HOLD_GAP_MS);
-    RstState h = rstReadState();
+    RstState h = rstReadState(true);          // a clear is judged on all seven bytes it can get (B1)
     RST_LOG("hold read %d: lock OR = %d\n", i + 1, h.valid ? rstMask(h) : -1);
     if (!h.valid) continue;
     if (!rstSamePack(h, idModel, idSerial)) { swapped = true; cleared = false; break; }
     heldReads++;
-    if (!rstIsClear(h)) { cleared = false; last = h; otherAppeared = rstNewLock(h, pre); }
+    if (!rstIsClear(h)) {
+      cleared = false; last = h; otherAppeared = rstNewLock(h, pre, pre1016);
+      // B-2: only R1016[69] holds a lock, and it was unknown before the write. A re-lock on R1004
+      // too stays a re-lock (SURVIVED), judged on the six bytes the run did know.
+      bool r1004Lock = false;
+      for (int k = 0; k < 6; k++) if (h.lk[k]) r1004Lock = true;
+      if (!pre1016 && h.lk[6] && !r1004Lock) { late1016 = true; break; }
+    }
   }
 #if MV_RESET_LOG
   rstDumpRegisters(cleared ? "AFTER (cleared)" : "AFTER (not cleared)");
@@ -296,6 +322,16 @@ ResetStatus resetLockoutEx(uint8_t &before, uint8_t &after, ResetProgressFn prog
   if (wrote) { rstWrote = true; rstWroteMs = millis(); }   // a dry run sent nothing: no cooldown
 #endif
 
+  if (late1016) {
+    // R1004 cleared, then R1016 answered for the first time with R1016[69] set (#94 B-2): that byte
+    // was never gated nor written against, and nothing says whether it was set before the write.
+    // Not a re-lock, not a clear: the outcome is unknown, nothing is recorded, and the next reading
+    // (which now knows the pack answers R1016, D84 session memory) judges the pack on all seven bytes.
+    RST_LOG("R1016[69] = %02X first answered after the write: outcome unknown, re-read\n", last.lk[6]);
+    after = 0xFF;
+    rstRefusal = RR_LATE_LOCK;              // the pack answered: the screen must not say "no response"
+    return RS_NO_PACK;
+  }
   if (swapped || (cleared && heldReads == 0)) {
     // The pack that was written is no longer the one answering, or the clear was never confirmed
     // by a single hold read: the outcome is unknown. Nothing is recorded against either pack.

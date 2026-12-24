@@ -6,6 +6,7 @@
                               // below compose from it instead of drawing tft.* directly
 
 void drawSplash();
+void drawSplashReading();
 uint16_t cellColor(float v);   // cell bar color by voltage — domain logic, not a shared primitive
 void drawLauncher();      // 2x2 tiles: Battery / Repair / Tools / About (PocketOBI's shape)
 void drawDashboard();     // state + verdict + action line 
@@ -22,6 +23,7 @@ void drawDiagnoseReset(); // Repair flow step 1/3: verdict + reason + reset conf
 void drawConfirmReset();
 void drawResetBusy(int attempt, int total, bool full);   // while resetLockout() runs; also its progress callback  // Repair flow step 2/3: confirm before resetLockout()
 void drawResetResult();   // Repair flow: before/after broken-mask + verdict
+void resetResultCapture(); // at the end of a run: what drawResetResult() shows under it (#94 B3)
 void drawTools();         // Tools list: PC Bridge / Debug / Settings
 void drawSettings();      // Flip screen / language / (CYD) calibrate touch
 void drawPcBridge();      // bridge status page (always-on in the background, D29)

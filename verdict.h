@@ -63,7 +63,14 @@ uint16_t    verdictColor(Verdict v);
 StrId verdictReason(const MVBatteryData &b, Verdict v);
 
 // One-line ACTION — names what to DO / the fix (advisor model): unlock, recharge,
-// investigate, repair sensor, replace cell, rebalance, check fuse, or likely-scrap.
+// investigate, repair sensor, replace cell, rebalance, re-read a fuse flag, measure bank H, or likely-scrap.
 // Distinguishes a REPAIRABLE hardware fault (a broken sensor is fixable) from an
 // unrecoverable one (over-charge, internal short). Returns a StrId (translated).
 StrId verdictAction(const MVBatteryData &b, Verdict v);
+
+// #91: a 36 V pack whose lock survived a full reset run (rule 5, kept for the session, D84) while
+// every reported cell and both bank totals passed: bank H reports a total only, so one low cell
+// there can hold the lock and stay invisible (bench 2026-11-30). The action then names
+// the measure of bank H's cells, and the reset result says a bank H cell may be the cause. Not when a
+// set bit is over-voltage, temperature or current class: a low cell does not explain those.
+bool mvRelockHiddenBank(const MVBatteryData &b, Verdict v);

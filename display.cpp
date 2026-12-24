@@ -26,6 +26,8 @@
 #include "verdict.h"
 #include "errclass.h"
 #include "reset.h"
+#include "protocol.h"   // mvLastWake: what a failed wake saw (comm-error screen, #77)
+#include "decode.h"     // mvLastRead: the pack answered, then a register did not (#94 B1)
 #include "toolcat.h"
 #include "display.h"
 #include "icons_bitmaps.h"
@@ -788,13 +790,16 @@ void drawDiagnoseReset() {
   // Reset confidence, bordered in its own color (D28, D83: LIKELY / POSSIBLE go on to Confirm).
   ResetConfidence rc = resetConfidence(bat, verdict);
   uint16_t rcc = rcColor(rc);
+  // A locked pack the reset does not apply to (it re-locked, or a hardware fault): name that, never
+  // "no lockout flag set".
+  const bool heldLock = rc == RC_NONE && mvAnyLock(bat.lockFlags);
   tft.fillRoundRect(cx, y, cw, 54, RADIUS_MD, COL_PANEL);            // 156..210
   tft.drawRoundRect(cx, y, cw, 54, RADIUS_MD, rcc);
   cardLabel(cx + SP_3, y + 9, S_LBL_CONFIDENCE);
   tft.fillCircle(cx + 17, y + 29 - wideDy(2), 4, rcc);
-  gfxText(FONT_LEVEL3, cx + 28, y + 34 - wideDy(2), tr(rcWord(rc)), rcc);
+  gfxText(FONT_LEVEL3, cx + 28, y + 34 - wideDy(2), tr(heldLock ? S_WARN_NORESET : rcWord(rc)), rcc);
   tft.setFont(NULL); tft.setTextSize(1); tft.setTextColor(COL_MUTED2);
-  tft.setCursor(cx + SP_3, y + 41 - wideDy(3)); tft.print(tr(rcWhy(rc)));
+  tft.setCursor(cx + SP_3, y + 41 - wideDy(3)); tft.print(tr(heldLock ? verdictReason(bat, verdict) : rcWhy(rc)));
 
   footer(S_HINT_CLICK_CONTINUE, S_COUNT, S_TURN_CANCEL);
 }
@@ -846,6 +851,18 @@ void drawResetBusy(int attempt, int total, bool full) {
   busyProgress(y, buf, attempt, total);
 }
 
+// #94 B3: called when a run ends (ui_nav.cpp), after resetStatus / resetMask* are set. Written, then
+// mute or swapped (after = 0xFF): `bat` / `verdict` are still the pre-write read, so there is no
+// verdict to show "now" (L33) and the next step is a re-read.
+void resetResultCapture() {
+  // Only RS_NO_PACK means "written, then no answer" by 0xFF: a run that survived can OR its lock bytes
+  // to 0xFF too (review of #94 B3).
+  const bool unknown = (resetStatus == RS_NO_PACK && resetMaskAfter == 0xFF);
+  resetVerdictAfter = unknown ? V_UNKNOWN : verdict;
+  resetNextAfter = unknown ? S_ACT_INVESTIGATE : verdictAction(bat, verdict);
+  resetRelockHAfter = !unknown && mvRelockHiddenBank(bat, verdict);
+}
+
 // Step 3/3: outcome, before -> after on the register the reset targets (R1004[20],
 // refreshed in place by resetLockout()), then the verdict now or the next geste.
 void drawResetResult() {
@@ -855,17 +872,24 @@ void drawResetResult() {
   int y = HEADER_H + 6;
 
   StrId word, line; uint16_t col;
+  const bool lateLock = resetStatus == RS_NO_PACK && resetLastRefusal() == RR_LATE_LOCK;  // it answered (reset.h)
+  // #91: on a 36 V pack whose visible cells all passed, the re-lock may be a low cell in bank H,
+  // which reports a total only: say so instead of "real fault" alone (the next step names the DMM).
+  // #94 B3: everything below the status comes from what the run left (resetVerdictAfter...,
+  // ui_nav.cpp), never from the live `bat` / `verdict`, which a bridge reset or a mute end can change.
+  const StrId relocks = resetRelockHAfter ? S_RES_RELOCKS_H : S_RES_RELOCKS;
   switch (resetStatus) {
     case RS_CLEARED:  word = S_RES_CLEARED;  line = S_RESET_DONE;   col = COL_GREEN;  break;
-    case RS_SURVIVED: word = S_RES_STILL;    line = S_RES_RELOCKS;  col = COL_YELLOW; break;  // F5: survived every try
+    case RS_SURVIVED: word = S_RES_STILL;    line = relocks;        col = COL_YELLOW; break;  // F5: survived every try
     case RS_NOTHING:  word = S_RES_NONE;     line = S_NO_LOCKOUT;   col = COL_MUTED;  break;  // live mask read 0
     case RS_NO_PACK:                                                                          // pack mute
-      if (resetMaskAfter == 0xFF) { word = S_NO_RESPONSE; line = S_KEEP_PACK; }               // written, then mute
+      if (lateLock)               { word = S_CE_PARTIAL_W; line = S_CE_PARTIAL_L2; }          // written, a read missed before
+      else if (resetMaskAfter == 0xFF) { word = S_NO_RESPONSE; line = S_KEEP_PACK; }          // written, then mute
       else                        { word = S_RES_NOT_SENT; line = S_NO_RESPONSE; }            // nothing written
       col = COL_YELLOW; break;
     case RS_BAD_REQUEST:                                                                      // refused, nothing written
       word = S_RES_NOT_SENT; col = COL_YELLOW;                                                // re-lock only if it did (L33)
-      line = (resetLastRefusal() == RR_SURVIVED) ? S_RES_RELOCKS : S_RESET_NA;
+      line = (resetLastRefusal() == RR_SURVIVED) ? relocks : S_RESET_NA;
       break;
     default:          word = S_RES_NOT_SENT; line = S_RESET_BENCH;  col = COL_MUTED;  break;  // write path gated
   }
@@ -875,20 +899,24 @@ void drawResetResult() {
   // Before -> After.
   char cbf[24], caf[24];
   snprintf(cbf, sizeof(cbf), "lock 0x%02X", resetMaskBefore);   // OR of the seven lock bytes (reset.h)
-  const bool afterMute = (resetMaskAfter == 0xFF);                    // written, then never read again
+  const bool afterMute = (resetStatus == RS_NO_PACK && resetMaskAfter == 0xFF);   // written, then never read again
   if (afterMute) snprintf(caf, sizeof(caf), "lock --");
   else           snprintf(caf, sizeof(caf), "lock 0x%02X", resetMaskAfter);
   beforeAfterCard(y, resetMaskBefore ? tr(S_LOCKEDV) : tr(S_OKSTATE), resetMaskBefore ? COL_YELLOW : COL_GREEN,
-                  afterMute ? tr(S_NO_RESPONSE) : (resetMaskAfter ? tr(S_LOCKEDV) : tr(S_OKSTATE)),
+                  lateLock ? "--" : afterMute ? tr(S_NO_RESPONSE) : (resetMaskAfter ? tr(S_LOCKEDV) : tr(S_OKSTATE)),
                   afterMute ? COL_MUTED : (resetMaskAfter ? COL_YELLOW : COL_GREEN),
                   cbf, caf);                                          // 100..156
   y += STATUS_H + 6;
 
-  // Verdict now (after the re-read) -- or, when the lockout survived, the next geste.
+  // Verdict now (after the re-read) -- or, when the lockout survived, the next geste; written then
+  // never read again: no verdict now (the cached one predates the write), re-read is the next geste.
   if (resetStatus == RS_SURVIVED)                                      // 162..208
-    lineCard(y, 46, tr(S_LBL_NEXT), tr(verdictAction(bat, verdict)), col, col, false);
+    lineCard(y, 46, tr(S_LBL_NEXT), tr((StrId)resetNextAfter), col, col, false);
+  else if (afterMute)
+    lineCard(y, 46, tr(S_LBL_NEXT), tr((StrId)resetNextAfter), COL_MUTED, COL_BORDER, false);
   else
-    lineCard(y, 46, tr(S_LBL_VERDICT_NOW), verdictText(verdict), verdictColor(verdict), COL_BORDER);
+    lineCard(y, 46, tr(S_LBL_VERDICT_NOW), verdictText((Verdict)resetVerdictAfter),
+             verdictColor((Verdict)resetVerdictAfter), COL_BORDER);
 
   footer(S_HINT_CLICK_BACK);
 }
@@ -1041,9 +1069,13 @@ void drawDebugRaw() {
   snprintf(v, sizeof(v), "%d C  I %ld", (int)bat.tempC, bat.currentRaw); dbgRow(y, "TEMP/I", v); y += dy;
   snprintf(v, sizeof(v), "fuse %d  led %u", bat.fuseBlown, bat.ledCode); dbgRow(y, "R1004", v); y += dy;
   // The seven lock bytes (R1004[17..22], R1016[69]), then the pack's own lock (P) and the
-  // maker's mask (M, '?' = no mask for this model).
-  snprintf(v, sizeof(v), "%02X %02X %02X %02X %02X %02X %02X P%d M%c", bat.lockFlags[0], bat.lockFlags[1],
-           bat.lockFlags[2], bat.lockFlags[3], bat.lockFlags[4], bat.lockFlags[5], bat.lockFlags[6],
+  // maker's mask (M, '?' = no mask for this model). R1016 not read: its byte shows "--", not a
+  // clear 00 (#94 B-3: the reading counts it as 0, the bench must see that it was never read).
+  char b7[4];
+  if (bat.answered1016) snprintf(b7, sizeof(b7), "%02X", bat.lockFlags[6]);
+  else                  strcpy(b7, "--");
+  snprintf(v, sizeof(v), "%02X %02X %02X %02X %02X %02X %s P%d M%c", bat.lockFlags[0], bat.lockFlags[1],
+           bat.lockFlags[2], bat.lockFlags[3], bat.lockFlags[4], bat.lockFlags[5], b7,
            bat.lockedFw, bat.makerKnown ? (bat.makerBroken ? '1' : '0') : '?');
   dbgRow(y, "LOCK", v); y += dy;
   // The R1016 fault snapshot (the first qualifying event since the last reset, not the live
@@ -1052,7 +1084,7 @@ void drawDebugRaw() {
     snprintf(v, sizeof(v), "L %.2fV H %.2fV %dC I %ld", bat.storedBankLV, bat.storedBankHV,
              (int)bat.storedTempC, bat.storedCurrentRaw);
   else
-    strcpy(v, "-");
+    strcpy(v, bat.answered1016 ? "-" : "not read");
   dbgRow(y, "R1016", v); y += dy;
   if (bat.tripValid)
     snprintf(v, sizeof(v), "%02X %02X %02X %02X %02X %02X  io %u/%u f%d", bat.tripFlags[0], bat.tripFlags[1],
@@ -1231,14 +1263,38 @@ void drawAbout() {
 // ---- Comm error: readAllData() failed -- no pack / no response ----
 // Comm error: the pack did not answer. Attention (yellow), not a fault (red is reserved for a
 // real pack fault, D3/D28), then the three things that actually fix it on the bench.
+// #77: what the failed wake saw (mvLastWake, protocol.h) picks the screen. T held low with no
+// answer = something on the T line but no data: a pack asleep (LED button), a pack this tool cannot
+// wake or read (no LED button: not supported), or the wiring -- the tips say all three, the screen
+// claims none of them.
+// An Old-protocol answer is a pack this firmware does not read: say that, not "no response".
+// #94 B1: a wake that answered, then a register that did not come back whole (mvLastRead, decode.h)
+// is "read incomplete", never "no response": the pack answered.
 void drawCommError() {
   header(tr(S_COMM_ERROR_HDR));
   char w[28];
   int y = HEADER_H + 6;
-  statusCardText(y, upperLabel(tr(S_NO_RESPONSE), w, sizeof(w)), COL_YELLOW, tr(S_CE_LINE2));
-  y += STATUS_H + 6;
-  const char *tips[3] = { tr(S_CE_TIP1), tr(S_CHECK_WIRING), tr(S_CE_TIP3) };
-  stepListCard(y, 110 - 6, tr(S_LBL_TRY), tips, 3);                  // 100..204
+  const MvCommErrorClass ce = mvCommErrorClass();                 // decode.cpp, host-tested (#94 B-1)
+  if (ce == CE_PARTIAL) {                                         // #94 B1: it answered, a register did not
+    statusCardText(y, tr(S_CE_PARTIAL_W), COL_YELLOW, tr(S_CE_PARTIAL_L2));
+    y += STATUS_H + 6;
+    const char *tips[3] = { tr(S_CE_TIP3), tr(S_CHECK_WIRING), tr(S_CE_TIP1) };
+    stepListCard(y, 110 - 6, tr(S_LBL_TRY), tips, 3);                // 100..204
+  } else if (ce == CE_OLD) {
+    statusCardText(y, tr(S_CE_OLD_W), COL_YELLOW, tr(S_CE_OLD_L2));
+    y += STATUS_H + 6;
+    lineCard(y, 46, tr(S_LBL_NEXT), tr(S_CE_OLD_NEXT), COL_MUTED, COL_BORDER, false);
+  } else if (ce == CE_HELD_LOW) {
+    statusCardText(y, tr(S_CE_SILENT_W), COL_YELLOW, tr(S_CE_SILENT_L2));
+    y += STATUS_H + 6;
+    const char *tips[3] = { tr(S_CE_TIP1), tr(S_CE_NOBUS_TIP), tr(S_CHECK_WIRING) };
+    stepListCard(y, 110 - 6, tr(S_LBL_TRY), tips, 3);                // 100..204
+  } else {
+    statusCardText(y, upperLabel(tr(S_NO_RESPONSE), w, sizeof(w)), COL_YELLOW, tr(S_CE_LINE2));
+    y += STATUS_H + 6;
+    const char *tips[3] = { tr(S_CE_TIP1), tr(S_CHECK_WIRING), tr(S_CE_TIP3) };
+    stepListCard(y, 110 - 6, tr(S_LBL_TRY), tips, 3);                // 100..204
+  }
   footer(S_HINT_CLICK_BACK);
 }
 
@@ -1281,3 +1337,5 @@ void drawSplash() {
   gfxCenter(FONT_LEVEL3, 160, 168, v, COL_MUTED);
   gfxCenter(FONT_LEVEL3, 160, 190, "The Repair Forge", COL_ORANGE);
 }
+// Under the splash while setup() reads the pack.
+void drawSplashReading() { gfxCenter(FONT_LEVEL3, 160, 222, tr(S_CONNECT_MSG), COL_YELLOW); }

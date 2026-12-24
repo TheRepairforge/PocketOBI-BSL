@@ -73,7 +73,7 @@ const char* const STRTAB_RU[] = {
   /*S_ACT_REPAIR_SENSOR*/    "Починить датчик", // EN: "Repair temp sensor"
   /*S_ACT_REPLACE_CELL*/     "Заменить ячейки", // EN: "Replace cell group"
   /*S_ACT_REBALANCE*/        "Медленно зарядить", // EN: "Slow-charge, recheck"
-  /*S_ACT_CHECK_FUSE*/       "Проверить предохранитель", // EN: "Check fuse / pack"
+  /*S_ACT_CHECK_FUSE*/       "Повтор; есть - вскрыть", // EN: "Re-read; if set, open"
   /*S_ACT_SCRAP*/            "Не подлежит ремонту", // EN: "Likely unrecoverable"
   /*S_RESET_LIKELY*/         "Сброс: должен помочь", // EN: "Reset: should clear" -- = PackScope
   /*S_RESET_NA*/             "Сброс: нет блок.", // EN: "Reset: no lockout"
@@ -223,6 +223,17 @@ const char* const STRTAB_RU[] = {
   /*S_T_CENTRE_BACK*/        "Центр: Назад", // EN: "Centre: back"
   /*S_NO_FAULT_HIST*/        "ОК, см. журнал", // EN: "No fault, see log"
   /*S_SUSPECT_BANKGAP*/      "Разбаланс секций", // EN: "Banks out of balance"
+  /*S_ACT_MEASURE_H*/        "Измерить ячейки секции H", // EN: "Measure bank H cells"
+  /*S_RES_RELOCKS_H*/        "Снова блок.: низкая ячейка секции H?", // EN: "Re-locks: a bank H cell may be low"
+  /*S_CE_SILENT_W*/          "НЕТ ДАННЫХ", // EN: "NO DATA"
+  /*S_CE_SILENT_L2*/         "Линия T на низком уровне", // EN: "T line held low"
+  /*S_CE_NOBUS_TIP*/         "Без кнопки LED: не поддерживается", // EN: "No LED button: not supported"
+  /*S_CE_OLD_W*/             "НЕ ПОДДЕРЖИВАЕТСЯ", // EN: "NOT SUPPORTED"
+  /*S_CE_OLD_L2*/            "Старый протокол АКБ", // EN: "Older pack protocol"
+  /*S_CE_OLD_NEXT*/          "АКБ пока не читается", // EN: "This pack is not read here yet"
+  /*S_CE_PARTIAL_W*/         "НЕПОЛНОЕ ЧТЕНИЕ", // EN: "READ INCOMPLETE" -- = PocketOBI
+  /*S_CE_PARTIAL_L2*/        "Ответ есть, чтение не удалось", // EN: "Pack answered, a read failed" -- = PocketOBI
+  /*S_CONNECT_MSG*/        "Соединение...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_RU) / sizeof(STRTAB_RU[0]) == S_COUNT,
               "strings_ru.h: one entry per StrId, in enum order");

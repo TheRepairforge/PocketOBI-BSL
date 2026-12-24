@@ -73,7 +73,7 @@ const char* const STRTAB_VI[] = {
   /*S_ACT_REPAIR_SENSOR*/    "Sửa cảm biến nhiệt", // EN: "Repair temp sensor" -- OURS, provisional
   /*S_ACT_REPLACE_CELL*/     "Thay nhóm cell", // EN: "Replace cell group" -- OURS, provisional
   /*S_ACT_REBALANCE*/        "Sạc chậm, kiểm tra lại", // EN: "Slow-charge, recheck" -- OURS, provisional
-  /*S_ACT_CHECK_FUSE*/       "Kiểm tra cầu chì / pin", // EN: "Check fuse / pack" -- OURS, provisional
+  /*S_ACT_CHECK_FUSE*/       "Đọc lại; còn thì mở pin", // EN: "Re-read; if set, open" -- OURS, provisional
   /*S_ACT_SCRAP*/            "Khó phục hồi", // EN: "Likely unrecoverable" -- OURS, provisional
   /*S_RESET_LIKELY*/         "Xóa lỗi: sẽ được", // EN: "Reset: should clear" -- OURS, provisional
   /*S_RESET_NA*/             "Xóa lỗi: không khóa", // EN: "Reset: no lockout" -- OURS, provisional
@@ -223,6 +223,17 @@ const char* const STRTAB_VI[] = {
   /*S_T_CENTRE_BACK*/        "Giữa: quay lại", // EN: "Centre: back" -- OURS, provisional
   /*S_NO_FAULT_HIST*/        "Không lỗi, xem nhật ký", // EN: "No fault, see log" -- OURS, provisional
   /*S_SUSPECT_BANKGAP*/      "Lệch áp giữa hai nhóm", // EN: "Banks out of balance" -- OURS, provisional
+  /*S_ACT_MEASURE_H*/       "Đo các cell nhóm H", // EN: "Measure bank H cells" -- OURS, provisional
+  /*S_RES_RELOCKS_H*/       "Khóa lại: cell nhóm H có thể thấp", // EN: "Re-locks: a bank H cell may be low" -- OURS, provisional
+  /*S_CE_SILENT_W*/         "KHÔNG CÓ DỮ LIỆU", // EN: "NO DATA" -- OURS, provisional
+  /*S_CE_SILENT_L2*/        "Dây T bị kéo thấp", // EN: "T line held low" -- OURS, provisional
+  /*S_CE_NOBUS_TIP*/        "Không nút LED: không hỗ trợ", // EN: "No LED button: not supported" -- OURS, provisional
+  /*S_CE_OLD_W*/            "KHÔNG HỖ TRỢ", // EN: "NOT SUPPORTED" -- OURS, provisional
+  /*S_CE_OLD_L2*/           "Giao thức pin cũ", // EN: "Older pack protocol" -- OURS, provisional
+  /*S_CE_OLD_NEXT*/         "Chưa đọc được pin này", // EN: "This pack is not read here yet" -- OURS, provisional
+  /*S_CE_PARTIAL_W*/       "ĐỌC CHƯA ĐỦ", // EN: "READ INCOMPLETE" -- OURS, provisional
+  /*S_CE_PARTIAL_L2*/      "Pin trả lời, đọc bị lỗi", // EN: "Pack answered, a read failed" -- OURS, provisional
+  /*S_CONNECT_MSG*/        "Đang kết nối...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_VI) / sizeof(STRTAB_VI[0]) == S_COUNT,
               "strings_vi.h: one entry per StrId, in enum order");

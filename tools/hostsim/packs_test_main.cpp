@@ -6,6 +6,8 @@
 //   PACK <name>
 //   R <reg> <n> <v0> ... <vn-1>      (a register that answered)
 //   R <reg> -                         (a register that did not answer)
+//   SURVIVED                          (optional: this pack's lock survived a full reset run this
+//                                      session, the memory reset.cpp keeps, D84; set after the read)
 //   END
 // Output: one line per pack, "<name> key=value ...", parsed by test_packs.py.
 //
@@ -42,6 +44,7 @@ void digitalWrite(int, int) {}
 static std::map<int, std::vector<long>> g_regs;
 
 bool mvIsCanned() { return false; }
+uint8_t mvLastWake = MW_OK;     // protocol.cpp is not linked (decode.cpp's mvCommErrorClass reads it)
 bool mvWake() { return true; }
 int mvReadRegister(int reg, long *out, int maxN) {
   auto it = g_regs.find(reg);
@@ -53,8 +56,9 @@ int mvReadRegister(int reg, long *out, int maxN) {
 
 static long mV(float v) { return std::isfinite(v) ? lroundf(v * 1000.0f) : -999999; }
 
-static void report(const std::string &name) {
+static void report(const std::string &name, bool survived) {
   bool ok = readAllData();
+  if (ok && survived) bat.maskSurvivedReset = true;   // what resetSurvivedFor() gives after a run
   Verdict v = ok ? computeVerdict(bat) : V_UNKNOWN;
   bool known = false;
   bool maker = mvMakerBroken(bat.modelId, bat.lockFlags, &known);
@@ -87,12 +91,16 @@ static void report(const std::string &name) {
 int main() {
   static char line[4096];
   std::string name;
+  bool survived = false;
   while (fgets(line, sizeof line, stdin)) {
     char *s = line;
     if (!strncmp(s, "PACK ", 5)) {
       name = s + 5;
       while (!name.empty() && (name.back() == '\n' || name.back() == '\r')) name.pop_back();
       g_regs.clear();
+      survived = false;
+    } else if (!strncmp(s, "SURVIVED", 8)) {
+      survived = true;
     } else if (!strncmp(s, "R ", 2)) {
       char *p = s + 2;
       int reg = (int)strtol(p, &p, 10);
@@ -103,7 +111,7 @@ int main() {
       for (int i = 0; i < n; i++) v.push_back(strtol(p, &p, 10));
       g_regs[reg] = v;
     } else if (!strncmp(s, "END", 3)) {
-      report(name);
+      report(name, survived);
     }
   }
   return 0;

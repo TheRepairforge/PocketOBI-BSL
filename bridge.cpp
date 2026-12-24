@@ -26,6 +26,7 @@
 //   TIMING: when no 0x10 read has answered in the last 30 s (or the last one missed), the pack is
 //   woken first with mvWake() (read-only: the 0x80 burst + an R1010 probe), as the device's own read
 //   does. One request then takes up to ~6 s (wake ~2.5 s + read ~3.6 s); the PC must wait for it.
+//   A wake that gets no New-protocol answer ends the request with the no-reply sentinel, unread.
 //   ALLOWLIST: only the read registers known to answer (R1001, R1003, R1004,
 //   R1007, R1008, R1009, R1010, R1011, R1016) are passed to the pack. Any other register number --
 //   R1012 (the reset register) and the declared registers whose role is unknown included --
@@ -55,7 +56,7 @@
 //   and must NEVER resend the request on a timeout — the outcome is unknown until the pack is re-read.
 //   GATE: an armed request runs the same gate as the on-device Confirm, inside resetLockoutEx(): a
 //   fresh read of the whole pack (identity, live state, error log), its verdict and reset
-//   confidence; a pack that survived a run or one rated RC_NONE / RC_FUTILE (dead cell, blown fuse,
+//   confidence; a pack that survived a run or one rated RC_NONE / RC_FUTILE (dead cell, fuse flag,
 //   internal short, live over-voltage bit, nothing to clear) answers RS_BAD_REQUEST with nothing written, and
 //   the identity is re-checked before every application (reset.h).
 //   COOLDOWN: after any run that wrote to a pack (from the bridge or the screen), further armed
@@ -169,8 +170,12 @@ void serviceBridge() {
     int reg = (len == 2) ? ((data[0] << 8) | data[1]) : -1;
     int n = -1;
     if (reg >= 0 && bridgeRegisterAllowed(reg)) {   // not allowed: sentinel, no wake, no bus
-      if (mvLastAnswerMs == 0 || millis() - mvLastAnswerMs > MV_BRIDGE_WAKE_IDLE_MS) mvWake();
-      n = mvReadRegister(reg, fields, MV_BRIDGE_MAX_FIELDS);
+      // A wake that got no New-protocol answer (mute, T held low, Old protocol: mvLastWake, #77)
+      // ends the request with the sentinel, as the device's own read stops there (#94 B2): reading
+      // anyway cost every register its full retry budget on a dead bus, and sent New reads to an
+      // Old pack. The next request wakes again (mvLastAnswerMs stays 0).
+      const bool needWake = (mvLastAnswerMs == 0 || millis() - mvLastAnswerMs > MV_BRIDGE_WAKE_IDLE_MS);
+      if (!needWake || mvWake()) n = mvReadRegister(reg, fields, MV_BRIDGE_MAX_FIELDS);
       mvLastAnswerMs = (n < 0) ? 0 : millis();   // a miss forces a wake on the next read
     }
     if (n < 0) {

@@ -28,6 +28,9 @@ bool aboutCrashDrawn = false;
 uint8_t resetMaskBefore = 0, resetMaskAfter = 0;
 bool resetApplied = false;
 uint8_t resetStatus = RS_DISABLED;
+uint8_t resetVerdictAfter = V_UNKNOWN;
+uint16_t resetNextAfter = S_ACT_INVESTIGATE;
+bool resetRelockHAfter = false;
 
 // Re-read the pack — the S1 seam. At S0 the transport is canned, so this re-runs the
 // decode + verdict; a live read at S1 takes exactly this path. Every entry point that
@@ -58,6 +61,8 @@ static void rememberDiagnosed() {
 }
 
 static bool reReadAndVerdict() {
+  // A read blocks for several seconds: say so first, as PocketOBI does. The caller renders after it.
+  toast(tr(S_CONNECT_MSG), COL_YELLOW, false);
   if (!readAllData()) return false;
   verdict = computeVerdict(bat);
   return true;
@@ -122,7 +127,7 @@ void activate(UiState s, int idx) {
       // The same gate as resetLockoutEx(): LIKELY or POSSIBLE goes to Confirm (D83).
       if (!resetOffered(resetConfidence(bat, verdict))) {
         // RC_NONE / RC_FUTILE cover different situations -- say which one. A healthy pack has
-        // nothing to clear (S_NO_LOCKOUT); a pure hardware fault (dead cell, blown fuse,
+        // nothing to clear (S_NO_LOCKOUT); a pure hardware fault (dead cell, fuse flag,
         // broken sensor...) has nothing a RESET could fix, so name the actual reason
         // (verdictReason(), the same string Faults shows) rather than a generic "nothing
         // to clear" that would read as if the pack were fine.
@@ -146,7 +151,9 @@ void activate(UiState s, int idx) {
       if (st == RS_BAD_REQUEST && resetLastRefusal() != RR_NONE) {
         StrId why;
         switch (resetLastRefusal()) {
-          case RR_SURVIVED:     why = S_RES_RELOCKS; break;   // the honest limit, already reached
+          case RR_SURVIVED:                                   // the honest limit, already reached
+            why = mvRelockHiddenBank(bat, verdict) ? S_ACT_MEASURE_H : S_RES_RELOCKS;   // #91; fits the toast
+            break;
           case RR_PACK_CHANGED: why = S_RES_NOT_SENT; break;  // another pack: Diagnose now shows it
           case RR_GATE:         why = verdictNamesLock(verdict) ? verdictReason(bat, verdict) : S_NO_LOCKOUT; break;
           default:              why = S_RES_NOT_SENT; break;
@@ -180,6 +187,7 @@ void activate(UiState s, int idx) {
           resetMaskBefore = resetMaskAfter = lockBytesOr();
           break;
       }
+      resetResultCapture();                  // #94 B3: the Result screen shows this run, not a later `bat`
       state = RESET_RESULT_MV;
       break;
     }

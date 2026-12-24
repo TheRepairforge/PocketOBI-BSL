@@ -82,6 +82,13 @@ enum StrId {
   S_T_EDGES_PAGE, S_T_EDGES_SCROLL, S_T_CENTRE_ALL, S_T_CENTRE_TOOLS, S_T_CENTRE_BACK,
   // D85: the error log is history (HEALTHY notes it), a live bank-to-bank gap is a CHECK.
   S_NO_FAULT_HIST, S_SUSPECT_BANKGAP,
+  // #91: a 36 V pack that re-locks after a full reset run may hide a low cell in bank H.
+  S_ACT_MEASURE_H, S_RES_RELOCKS_H,
+  // #77: the comm-error screen tells a silent pack and an Old-protocol pack from no pack at all.
+  S_CE_SILENT_W, S_CE_SILENT_L2, S_CE_NOBUS_TIP, S_CE_OLD_W, S_CE_OLD_L2, S_CE_OLD_NEXT,
+  // #94 B1: the pack answered the wake, then a register did not come back whole (mvLastRead).
+  S_CE_PARTIAL_W, S_CE_PARTIAL_L2,
+  S_CONNECT_MSG,   // shown while a read runs (PocketOBI's toast and text)
   S_COUNT
 };
 
@@ -142,7 +149,7 @@ const char* const STRTAB[S_COUNT][LANG_COUNT] = {
   /*S_ACT_REPAIR_SENSOR*/{ "Repair temp sensor","Réparer la sonde", "Sensor reparieren",    "Reparar sonda" },
   /*S_ACT_REPLACE_CELL*/{ "Replace cell group","Remplacer cellule", "Zelle ersetzen",       "Cambiar celda" },
   /*S_ACT_REBALANCE*/{ "Slow-charge, recheck","Charge lente",       "Langsam laden",        "Carga lenta" },
-  /*S_ACT_CHECK_FUSE*/{ "Check fuse / pack",  "Vérifier fusible",   "Sicherung prüfen",    "Revisar fusible" },
+  /*S_ACT_CHECK_FUSE*/{ "Re-read; if set, open", "Relire; si actif, ouvrir", "Neu lesen; bleibt es, öffnen", "Releer; si sigue, abrir" },
   /*S_ACT_SCRAP*/    { "Likely unrecoverable","Non récupérable",    "Nicht rettbar",        "No recuperable" },
   /*S_RESET_LIKELY*/ { "Reset: should clear","Reset: efficace",     "Reset: sollte klaren", "Reset: debería" },
   /*S_RESET_NA*/     { "Reset: no lockout",  "Reset: pas de verrou","Reset: keine Sperre",  "Reset: sin bloqueo" },
@@ -292,4 +299,15 @@ const char* const STRTAB[S_COUNT][LANG_COUNT] = {
   /*S_T_CENTRE_BACK*/ { "Centre: back", "Centre: retour", "Mitte: zurück", "Centro: atrás" },
   /*S_NO_FAULT_HIST*/ { "No fault, see log", "OK, voir journal", "Kein Fehler, s. Log", "Sin fallos, ver reg." },
   /*S_SUSPECT_BANKGAP*/ { "Banks out of balance", "Bancs déséquilibrés", "Bänke unausgeglichen", "Desequil. de bancos" },
+  /*S_ACT_MEASURE_H*/ { "Measure bank H cells", "Mesurer cellules banc H", "Zellen Bank H messen", "Medir celdas banco H" },
+  /*S_RES_RELOCKS_H*/ { "Re-locks: a bank H cell may be low", "Reverrouille: cellule banc H basse?", "Sperrt erneut: Zelle Bank H zu tief?", "Se rebloquea: ¿celda banco H baja?" },
+  /*S_CE_SILENT_W*/ { "NO DATA", "AUCUNE DONNÉE", "KEINE DATEN", "SIN DATOS" },
+  /*S_CE_SILENT_L2*/ { "T line held low", "Ligne T tirée bas", "T-Leitung auf Low", "Línea T en bajo" },
+  /*S_CE_NOBUS_TIP*/ { "No LED button: not supported", "Sans bouton LED: non supporté", "Ohne LED-Taste: nicht unterstützt", "Sin botón LED: no compatible" },
+  /*S_CE_OLD_W*/ { "NOT SUPPORTED", "NON SUPPORTÉ", "NICHT UNTERSTÜTZT", "NO COMPATIBLE" },
+  /*S_CE_OLD_L2*/ { "Older pack protocol", "Protocole ancien", "Älteres Akku-Protokoll", "Protocolo antiguo" },
+  /*S_CE_OLD_NEXT*/ { "This pack is not read here yet", "Pack pas encore lu ici", "Akku hier noch nicht lesbar", "Batería aún no legible aquí" },
+  /*S_CE_PARTIAL_W*/ { "READ INCOMPLETE", "LECTURE INCOMPLÈTE", "UNVOLLSTÄNDIG", "LECTURA INCOMPLETA" },
+  /*S_CE_PARTIAL_L2*/ { "Pack answered, a read failed", "Réponse, mais lecture ratée", "Antwort da, Lesefehler", "Responde, lectura fallida" },
+  /*S_CONNECT_MSG*/ { "Connecting...", "Connexion...", "Verbinde...", "Conectando..." },
 };

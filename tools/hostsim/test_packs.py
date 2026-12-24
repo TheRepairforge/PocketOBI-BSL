@@ -4,6 +4,10 @@
     python tools/hostsim/test_packs.py --desk <dir>    # PackScope checkout (default: ../PackScope)
     python tools/hostsim/test_packs.py --show          # print every decoded field
 
+A pack may carry "survived": true (its lock survived a full reset run this session, the D84 memory: both
+sides get it after the read) and "desk_pending": {key: why} (a firmware change PackScope does not mirror
+yet: that key is printed PENDING for PackScope instead of failing; remove it once PackScope follows).
+
 packs.json holds the register frames of real packs read on the bench and, per pack, what decode and
 verdict must give ('expect'). The firmware's real decode.cpp / verdict.cpp / errclass.cpp / reset.cpp
 run on a fake bus answering those frames (packs_test_main.cpp); PackScope's decode_all() and verdict
@@ -41,6 +45,8 @@ def feed(packs):
         lines.append("PACK " + p["name"])
         for reg, v in p["regs"].items():
             lines.append("R %s -" % reg if v is None else "R %s %d %s" % (reg, len(v), " ".join(map(str, v))))
+        if p.get("survived"):
+            lines.append("SURVIVED")
         lines.append("END")
     return "\n".join(lines) + "\n"
 
@@ -103,6 +109,8 @@ def desk(packs, desk_dir):
     for p in packs:
         regs = {int(k): v for k, v in p["regs"].items()}
         b = decode_all(lambda reg: regs.get(reg))
+        if b.valid and p.get("survived"):
+            b.mask_survived_reset = True           # the session memory after a run (D84)
         v = V.compute_verdict(b) if b.valid else None
         maker, known = V.mv_maker_broken(b.model_id, b.lock_flags)
         res[p["name"]] = {
@@ -148,13 +156,19 @@ def main():
             got = res[n]
             if a.show:
                 print("%-4s %-9s %s" % (n, side, json.dumps(got)))
+            pending = p.get("desk_pending", {}) if side == "PackScope" else {}
             for k, want in p.get("expect", {}).items():
+                if k in pending:
+                    print("PENDING %s %s: %s = %r, firmware expects %r  (%s)" % (n, side, k, got.get(k), want, pending[k]))
+                    continue
                 if got.get(k) != want:
                     fail += 1
                     print("FAIL %s %s: %s = %r, expected %r  (%s)" % (n, side, k, got.get(k), want, p["desc"]))
         if len(sides) == 2:
             fw, dk = sides["firmware"][n], sides["PackScope"][n]
             for k in fw:
+                if k in p.get("desk_pending", {}):
+                    continue                       # reported as PENDING above
                 if k in dk and fw[k] != dk[k]:
                     fail += 1
                     print("FAIL %s firmware vs PackScope: %s = %r vs %r" % (n, k, fw[k], dk[k]))

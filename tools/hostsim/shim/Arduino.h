@@ -19,3 +19,11 @@ void delayMicroseconds(unsigned int us);
 void pinMode(int pin, int mode);
 void digitalWrite(int pin, int v);
 int digitalRead(int pin);
+// Serial: the bridge host test (reset_test_main.cpp, #94 B2) defines it -- request bytes in, response bytes out.
+struct HostSerial {
+  int available();
+  int peek();
+  int read();
+  size_t write(uint8_t b);
+};
+extern HostSerial Serial;

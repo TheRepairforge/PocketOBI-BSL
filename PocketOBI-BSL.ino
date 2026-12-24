@@ -143,6 +143,7 @@ void setup() {
   // already has a summary to show, then land on the Launcher (same
   // as PocketOBI: a menu shell, not straight into the data). Each Launcher tile re-reads
   // on entry (ui_nav.cpp), so a stale boot read is never shown as current.
+  drawSplashReading();
   if (readAllData()) verdict = computeVerdict(bat);
   state = LAUNCHER;
   render();

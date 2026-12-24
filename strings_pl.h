@@ -72,7 +72,7 @@ const char* const STRTAB_PL[] = {
   /*S_ACT_REPAIR_SENSOR*/    "Napraw czujnik", // EN: "Repair temp sensor"
   /*S_ACT_REPLACE_CELL*/     "Wymień ogniwa", // EN: "Replace cell group"
   /*S_ACT_REBALANCE*/        "Ładuj powoli", // EN: "Slow-charge, recheck"
-  /*S_ACT_CHECK_FUSE*/       "Sprawdź bezpiecznik", // EN: "Check fuse / pack"
+  /*S_ACT_CHECK_FUSE*/       "Ponów; jest - otwórz", // EN: "Re-read; if set, open"
   /*S_ACT_SCRAP*/            "Nie do odzyskania", // EN: "Likely unrecoverable"
   /*S_RESET_LIKELY*/         "Reset: zadziała", // EN: "Reset: should clear"
   /*S_RESET_NA*/             "Reset: brak blokady", // EN: "Reset: no lockout"
@@ -222,6 +222,17 @@ const char* const STRTAB_PL[] = {
   /*S_T_CENTRE_BACK*/        "Środek: wstecz", // EN: "Centre: back"
   /*S_NO_FAULT_HIST*/        "OK, patrz dziennik", // EN: "No fault, see log"
   /*S_SUSPECT_BANKGAP*/      "Banki niezrównoważone", // EN: "Banks out of balance"
+  /*S_ACT_MEASURE_H*/        "Zmierz ogniwa banku H", // EN: "Measure bank H cells"
+  /*S_RES_RELOCKS_H*/        "Znów blokuje: niskie ogniwo banku H?", // EN: "Re-locks: a bank H cell may be low"
+  /*S_CE_SILENT_W*/          "BRAK DANYCH", // EN: "NO DATA"
+  /*S_CE_SILENT_L2*/         "Linia T w stanie niskim", // EN: "T line held low"
+  /*S_CE_NOBUS_TIP*/         "Bez przycisku LED: nieobsługiwany", // EN: "No LED button: not supported"
+  /*S_CE_OLD_W*/             "NIEOBSŁUGIWANY", // EN: "NOT SUPPORTED"
+  /*S_CE_OLD_L2*/            "Starszy protokół", // EN: "Older pack protocol"
+  /*S_CE_OLD_NEXT*/          "Ten typ nie jest jeszcze czytany", // EN: "This pack is not read here yet"
+  /*S_CE_PARTIAL_W*/         "NIEPEŁNY ODCZYT", // EN: "READ INCOMPLETE" -- = PocketOBI
+  /*S_CE_PARTIAL_L2*/        "Odpowiedź jest, odczyt nieudany", // EN: "Pack answered, a read failed" -- = PocketOBI
+  /*S_CONNECT_MSG*/        "Łączenie...", // EN: "Connecting..." -- = PocketOBI
 };
 static_assert(sizeof(STRTAB_PL) / sizeof(STRTAB_PL[0]) == S_COUNT,
               "strings_pl.h: one entry per StrId, in enum order");

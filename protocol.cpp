@@ -75,11 +75,14 @@ static int copyFixture(const long *src, int n, long *out, int maxN) {
   return c;
 }
 
+uint8_t mvLastWake = MW_OK;
+
 bool mvIsCanned() { return true; }   // S0: always the fixture.
 
 bool mvWake() {
   // S0: nothing to wake. The live wake (0x80 burst + LED-button caveat) lives in
   // the MV_CANNED=0 build below.
+  mvLastWake = MW_OK;
   return true;
 }
 
@@ -312,6 +315,21 @@ static void ensurePins() {
 
 bool mvIsCanned() { return false; }   // S1: live pack I/O.
 
+uint8_t mvLastWake = MW_OK;
+
+// After a wake that got no answer: is something holding T low? T idles HIGH on our pull-up with
+// nothing attached; a pack on the blades pulls it down through its own T-to-GND path (or drives it
+// low). Sampled over ~10 ms so one noise edge does not decide it. A resistor that leaves T between
+// the input thresholds may read either way: then the screen stays the generic "no response" one.
+static bool tHeldLow() {
+  int low = 0;
+  for (int i = 0; i < 20; i++) {
+    if (digitalRead(MV_RX_PIN) == LOW) low++;
+    delayMicroseconds(500);
+  }
+  return low >= 18;
+}
+
 // Wake the BMS, then confirm it answers the New protocol. The LED fuel-gauge
 // button is the reliable physical wake on MultiVolt packs;
 // the 0x80 burst alone is marginal. Returns true only for a New-protocol answer;
@@ -326,8 +344,13 @@ bool mvWake() {
 #if COMM_DEBUG
   Serial.printf("mvWake: answerLine=\"%s\" (len=%d)\n", ans.c_str(), ans.length());
 #endif
-  if (!ans.length()) return false;                   // mute (not woken / not present)
-  return ans.charAt(0) != 'O';                        // 'A...' = New; 'O' = Old (unsupported yet)
+  if (!ans.length()) {                               // mute (not woken / not present)
+    mvLastWake = tHeldLow() ? MW_HELD_LOW : MW_MUTE;
+    return false;
+  }
+  if (ans.charAt(0) == 'O') { mvLastWake = MW_OLD; return false; }   // Old protocol: not read here
+  mvLastWake = MW_OK;                                 // 'A...' = New
+  return true;
 }
 
 // Read one New-protocol register "R{reg}" into out[] (the data-field convention

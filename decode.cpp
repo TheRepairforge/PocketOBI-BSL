@@ -59,10 +59,26 @@ static const int MV_R1004_MIN_FIELDS = 25;
 // Mirrored by PackScope's decode.py (R1003_MIN_FIELDS).
 static const int MV_R1003_MIN_FIELDS = 18;
 
+uint8_t mvLastRead = MR_OK;
+
+// The last pack seen answering R1016 this session (identity as R1001 gives it): a later miss on that
+// pack is a failed read, never "R1016[69] clear" (#94 B1). One slot, as the survived-pack memory.
+static bool    seen1016Set = false;
+static uint8_t seen1016Model = 0;
+static char    seen1016Serial[16] = {0};
+
+void mvNote1016Seen(uint8_t model, const char *serial) {
+  seen1016Set = true;
+  seen1016Model = model;
+  strncpy(seen1016Serial, serial, sizeof(seen1016Serial) - 1);
+  seen1016Serial[sizeof(seen1016Serial) - 1] = 0;
+}
+
 bool readAllData() {
   bat = MVBatteryData();          // reset
   bat.canned = mvIsCanned();
 
+  mvLastRead = MR_OK;              // a failed wake is mvLastWake's to explain
   if (!mvWake()) return false;
 
   long f[80];
@@ -94,6 +110,7 @@ bool readAllData() {
     // No model id = no reading (L31). The id picks the lock masks (R1004[18] b0 is a lock only on
     // the B family), the 18 V vs 36 V layout (pack voltage, cell count) and the LIKELY rating; a
     // guessed id 0 turned a B-family pack locked on [18] b0 HEALTHY and doubled an 18 V pack.
+    mvLastRead = MR_PARTIAL;
     return false;
   }
   // 18 V line = the BSL18xx models (ids 13..16). Bench 2026-10-23 and 2026-11-22 (BSL1820M, id 13):
@@ -106,7 +123,7 @@ bool readAllData() {
   // A usable live frame must carry EVERY field decoded below, up to the fuse at [24]
   // (R1004[25]). A truncated frame used to pass a looser nf >= 11 test, and a missing
   // field 19 then read as -1 -> brokenMask 0xFF -> a fake lockout. Too short = not read.
-  if (nf < MV_R1004_MIN_FIELDS) return false;
+  if (nf < MV_R1004_MIN_FIELDS) { mvLastRead = MR_PARTIAL; return false; }
   bat.bankLV = nd(f, nf, 4)  / 1000.0f;                 // R1004[5] (field index 4)
   for (int i = 0; i < 5; i++) bat.cellL[i] = nd(f, nf, 5 + i) / 1000.0f;  // [6..10]
   bat.cellCountL = 5;
@@ -180,7 +197,7 @@ bool readAllData() {
   // slots as empty and could drop an over-charge or short code.
   nf = mvReadRegister(1003, f, 80);
   if (nf < MV_R1003_MIN_FIELDS) nf = mvReadRegister(1003, f, 80);   // one retry: a bus glitch is common (L29)
-  if (nf < MV_R1003_MIN_FIELDS) return false;
+  if (nf < MV_R1003_MIN_FIELDS) { mvLastRead = MR_PARTIAL; return false; }
   {
     bat.errorCodeCount = 0;
     for (int i = 0; i < 10; i++) {
@@ -260,10 +277,35 @@ bool readAllData() {
   // reset knows not to expect it). R1016[3..24] (out[2..23]) is the pack's state at the first
   // qualifying logged event since the last re-arm: current sign and magnitude, bank L, its cells,
   // bank H, temperature, the six lock bytes, IO-detect and fuse (pocketobi_bsl.h). Display only.
+  // A miss is not "byte 7 clear" (#94 B1; bench 2026-12-01: #3, which always answers R1016, missed
+  // it once): read it again after a re-wake. Still missing on a pack that answered it earlier this
+  // session (D84: session memory only), or a validated frame too short to hold R1016[69]: no
+  // reading (L31). Still missing on a pack never seen answering it: a pack without R1016 (the
+  // sw-18 BSL36A18), read with the seventh byte 0; the reset tries R1016 again before it writes and
+  // before it believes a clear (reset.cpp rstReadState).
+  // The retry costs a wake, R1001 and one more R1016 timeout (a few seconds) on a pack without R1016.
   nf = mvReadRegister(1016, f, 80);
+  if (nf < 0) {
+    mvLastRead = MR_PARTIAL;                            // it answered everything else: never "no response"
+    if (!mvWake() && !mvWake()) return false;           // the burst can miss once: not worth the whole reading
+    // The same pack still? One swapped here would lend its seventh lock byte to the first one, and
+    // have it remembered as answering R1016. R1001 and R1016 under one wake, as rstReadState().
+    char id[sizeof(bat.serial)] = {0};
+    nf = mvReadRegister(1001, f, 80);
+    if (nf > 13)
+      snprintf(id, sizeof(id), "%02u%02u%02u%02u%02u%02u",
+               (uint8_t)nd(f, nf, 8), (uint8_t)nd(f, nf, 9), (uint8_t)nd(f, nf, 10),
+               (unsigned)nd(f, nf, 11), (unsigned)nd(f, nf, 12), (unsigned)nd(f, nf, 13));
+    if (nf <= 2 || (uint8_t)nd(f, nf, 2) != bat.modelId || strcmp(id, bat.serial) != 0) return false;
+    nf = mvReadRegister(1016, f, 80);
+    mvLastRead = MR_OK;
+  }
+  const bool seen1016 = seen1016Set && bat.modelId == seen1016Model && strcmp(bat.serial, seen1016Serial) == 0;
+  if ((nf >= 0 && nf <= 68) || (nf < 0 && seen1016)) { mvLastRead = MR_PARTIAL; return false; }
   if (nf > 68) {
     bat.answered1016 = true;
     bat.lockFlags[6] = mvLockByte(nd(f, nf, 68));
+    mvNote1016Seen(bat.modelId, bat.serial);
   }
   if (nf > 23) {
     if (nd(f, nf, 4) > 0) {

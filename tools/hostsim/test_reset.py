@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.dirname(os.path.dirname(HERE))
-SOURCES = ["reset.cpp", "decode.cpp", "verdict.cpp", "errclass.cpp"]
+SOURCES = ["reset.cpp", "decode.cpp", "verdict.cpp", "errclass.cpp", "bridge.cpp"]
 
 
 def main():
