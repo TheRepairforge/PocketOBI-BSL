@@ -355,11 +355,10 @@ Nothing to install: the firmware is flashed from the browser.
 
     | Language set | Languages on the device | Paths A and B (ESP32-C3) | Path C (CYD) |
     |---|---|---|---|
-    | **Standard** | English, Français, Deutsch, Español | button **Install PocketOBI-BSL on ESP32-C3** | button **Install PocketOBI-BSL on CYD** |
+    | **Standard** | English, Français, Deutsch, Español, Polski, Русский, Български | button **Install PocketOBI-BSL on ESP32-C3** | button **Install PocketOBI-BSL on CYD** |
     | **Asia** | English, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt | **ESP32-C3** link in the "Asia firmware" line | **CYD** link in the same line |
 
-    **Polski** and **Русский** join the Standard set in the release after v1.0.0. No other language is in
-    PocketOBI-BSL yet. Missing yours?
+    Polski, Русский and Български need firmware v1.1.0 or later. Missing yours, or a wrong word in one?
     [Offer a translation](https://github.com/TheRepairforge/PocketOBI-BSL/issues/new/choose).
 
 5. [ ] Choose the board's port in the browser's list, then click **Install** and confirm. Wait for the end of
