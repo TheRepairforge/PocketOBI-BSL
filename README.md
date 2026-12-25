@@ -12,7 +12,7 @@
 [![Build with](https://img.shields.io/badge/build-Arduino%20%7C%20PlatformIO-blue)](#build)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support%20the%20project-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/therepairforge)
 
-[Website](https://therepairforge.github.io/hikoki-bsl/) · [What it does](#what-it-does) · [Build guide](docs/BUILD_GUIDE.md) · [Parts](#parts) · [Status](#status) · [Wiring](#wiring) · [Lockout reset](#the-lockout-reset) · [Enclosure](#enclosure) · [Build](#build) · [License](LICENSE)
+[Website](https://therepairforge.github.io/hikoki-bsl/) · [What it does](#what-it-does) · [Build one](#build-one) · [Build guide](docs/BUILD_GUIDE.md) · [Parts](#parts) · [Status](#status) · [Wiring](#wiring) · [Lockout reset](#the-lockout-reset) · [Enclosure](#enclosure) · [Build](#build) · [License](LICENSE)
 
 </div>
 
@@ -35,11 +35,14 @@ locked packs, four outcomes, and how the tool decides.
 
 ## Build one
 
+[![Locked HiKOKI battery? Build the tool that reads it and can unlock it!](https://img.youtube.com/vi/fMwiSUdIvqA/maxresdefault.jpg)](https://youtu.be/fMwiSUdIvqA)
+
+[**Locked HiKOKI battery? Build the tool that reads it and can unlock it!**](https://youtu.be/fMwiSUdIvqA): how to build it, on video.
+Both versions, rotary knob and touchscreen (CYD), from parts to flashing.
+
 **→ [The build guide](docs/BUILD_GUIDE.md)**: every step in order, from bare board to first reading, with a check
 at the end of each step. Three paths: the carrier board v2.1, a spare Makita PocketOBI v1 board, or a CYD.
 
-- **How to build it, on video:** [Locked HiKOKI battery? Build the tool that reads it and can unlock it!](https://youtu.be/fMwiSUdIvqA):
-  both versions, rotary knob and touchscreen (CYD), from parts to flashing.
 - **What it reads, wiring, the reset:** <https://therepairforge.github.io/hikoki-bsl/>
 - **Flash it from your browser** (Chrome or Edge on a computer): <https://therepairforge.github.io/pocketobi/#flash-bsl>
 - **On a PC:** [PackScope](https://github.com/TheRepairforge/PackScope/releases/latest) 2.0 and later reads these
