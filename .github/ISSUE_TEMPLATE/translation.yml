@@ -1,13 +1,14 @@
 name: Translation fix
-description: Suggest a better wording for a French, German, Spanish, Japanese, Korean, Chinese or Vietnamese string on the PocketOBI — HiKOKI BSL screen
+description: Suggest a better wording for a translated string on the PocketOBI — HiKOKI BSL screen
 title: "[XX] S_KEY"
 labels: ["translation"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping. French, German and Spanish strings are in `strings_i18n.h`; Japanese, Korean,
-        Simplified and Traditional Chinese and Vietnamese are in `strings_ja.h`, `strings_ko.h`, `strings_zh.h`,
+        Thanks for helping. French, German and Spanish strings are in `strings_i18n.h`; Polish, Russian and Bulgarian
+        in `strings_pl.h`, `strings_ru.h` and `strings_bg.h`; Japanese, Korean, Simplified and Traditional Chinese
+        and Vietnamese in `strings_ja.h`, `strings_ko.h`, `strings_zh.h`,
         `strings_zh_tw.h` and `strings_vi.h`, with the English next to each line. Accents are fine.
         The one limit on the device screen is **width**: keep close to the longest version shown today.
         Every accepted fix is rendered on the real screen before it ships.
