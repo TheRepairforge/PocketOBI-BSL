@@ -4,7 +4,7 @@
 
 <h2>HiKOKI BSL</h2>
 
-**A standalone, screen-based reader and diagnostic tool for HiKOKI MultiVolt batteries (18 V / 36 V, BSL series)** — no PC required.
+**A standalone, screen-based unlocker / reader and diagnostic tool for HiKOKI MultiVolt batteries (18 V / 36 V, BSL series)** — no PC required.
 
 [![Release](https://img.shields.io/github/v/release/TheRepairforge/PocketOBI-BSL?label=release&color=2f81f7)](https://github.com/TheRepairforge/PocketOBI-BSL/releases)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm--NC--1.0.0-blue)](LICENSE)
