@@ -21,7 +21,7 @@
 set -e
 REF=$1; OUT=$2; VER=$3
 [ -n "$OUT" ] || { echo "usage: $0 <git-ref> <out-dir> [<version>]"; exit 2; }
-ENVS="esp32-c3 cyd esp32-c3-asia cyd-asia"
+ENVS="esp32-c3 cyd esp32-c3-asia cyd-asia cyd-ili9341 cyd-ili9341-asia"   # cyd-ili9341[-asia] from 1.2.1 (CYDs fitted with an ILI9341 panel)
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 PREFIX=$(git -C "$REPO" rev-parse --show-prefix)     # empty in its own repo
 if [ -d /c ]; then WT=/c/pobsl; else WT=$(mktemp -d)/pobsl; fi

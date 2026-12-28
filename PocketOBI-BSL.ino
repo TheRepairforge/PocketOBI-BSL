@@ -134,7 +134,7 @@ void setup() {
 
   tft.init(240, 320);
   tft.invertDisplay(false);
-  tft.setRotation(cfgFlip ? 3 : 1);   // landscape 320x240
+  applyRotation();                    // landscape 320x240 (+ ILI9341 MADCTL if PANEL_ILI9341)
 
   drawSplash();
   delay(1500);

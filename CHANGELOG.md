@@ -3,6 +3,15 @@
 All notable changes to PocketOBI-BSL, the HiKOKI BSL (MultiVolt) firmware line of PocketOBI.
 Versioned independently of the Makita PocketOBI firmware and of the PackScope desktop app.
 
+## [1.2.1] — 2026-12-28 — ILI9341 CYD display fix
+
+### Fixed
+- CYD boards (ESP32-2432S028R) fitted with an ILI9341 panel instead of the ST7789 showed a mirrored
+  image with red and blue swapped on the standard CYD build. A new `cyd-ili9341` build writes the
+  correct ILI9341 screen orientation, so the text reads the right way round and the colours are
+  correct. Use it if your CYD shows a mirrored display; the standard `cyd` build is unchanged for
+  ST7789 boards.
+
 ## [1.2.0] — 2026-12-24 — Clearer no-answer screens, safer reset check
 
 ### Changed

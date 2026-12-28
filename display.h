@@ -7,6 +7,7 @@
 
 void drawSplash();
 void drawSplashReading();
+void applyRotation();     // setRotation + ILI9341 MADCTL fix-up (board_config.h PANEL_ILI9341)
 uint16_t cellColor(float v);   // cell bar color by voltage — domain logic, not a shared primitive
 void drawLauncher();      // 2x2 tiles: Battery / Repair / Tools / About (PocketOBI's shape)
 void drawDashboard();     // state + verdict + action line 

@@ -34,6 +34,18 @@
 
 // tft.init(240,320) + setRotation(1) -> a 320x240 landscape (same as PocketOBI).
 
+// Screen orientation (landscape, or 180 deg with cfgFlip). setRotation() writes the
+// ST7789's MADCTL; a CYD fitted with an ILI9341 panel reads the MX bit the other way
+// and is BGR-wired, so it gets the ILI9341 MADCTL values instead (PANEL_ILI9341) to
+// correct the mirrored image and the swapped red/blue.
+void applyRotation() {
+  tft.setRotation(cfgFlip ? 3 : 1);
+#if PANEL_ILI9341
+  uint8_t madctl = cfgFlip ? 0xE8 : 0x28;   // MX|MY|MV|BGR flipped, MV|BGR normal
+  tft.sendCommand(ST77XX_MADCTL, &madctl, 1);
+#endif
+}
+
 // PocketOBI logo, 48x48, 1-bit -- the house-brand mark (D27): battery outline split by a
 // pulse line. Rasterized from the PocketOBI logo SVG (replaces the older
 // battery+bolt mark); drawn in COL_ORANGE, the logo's own color (#F15922 in the SVG, the

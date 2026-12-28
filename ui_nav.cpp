@@ -200,7 +200,7 @@ void activate(UiState s, int idx) {
       break;
     case SETTINGS_MV:
       if (idx == 0) {
-        cfgFlip = !cfgFlip; tft.setRotation(cfgFlip ? 3 : 1);
+        cfgFlip = !cfgFlip; applyRotation();
         prefs.putBool("flip", cfgFlip); lastRenderedState = -1;
       } else if (idx == 1) {
         lang = langNext(lang); prefs.putInt("lang", lang);

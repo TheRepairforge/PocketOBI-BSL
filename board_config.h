@@ -80,6 +80,8 @@
 #define TFT_RST  10
 #define TFT_MOSI 1   // SDA
 #define TFT_SCLK 0   // SCL
+// ST7789 panel, standard orientation (no ILI9341 variant on this board).
+#define PANEL_ILI9341 0
 
 #elif POCKETOBI_BSL_BOARD == BOARD_CYD
 // --- CYD ESP32-2432S028R (dev/alt target) ---
@@ -102,6 +104,14 @@
 #define TFT_MOSI 13
 #define TFT_SCLK 14
 #define TFT_BL   21   // backlight: driven HIGH in setup(), else the panel stays black
+// Some dual-USB CYDs ship with an ILI9341 panel instead of the ST7789. The ST7789
+// init drives it fine, but its MADCTL reads the other way: mirrored image, red/blue
+// swapped. Set CYD_ILI9341 1 (board_local.h, or -D from the cyd-ili9341 env) for those
+// boards; the firmware then writes the ILI9341 MADCTL orientation (applyRotation()).
+#ifndef CYD_ILI9341
+#define CYD_ILI9341 0
+#endif
+#define PANEL_ILI9341 CYD_ILI9341
 
 #else
 #  error "POCKETOBI_BSL_BOARD must be BOARD_BSL_C3 or BOARD_CYD"
