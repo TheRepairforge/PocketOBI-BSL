@@ -353,10 +353,12 @@ Nothing to install: the firmware is flashed from the browser.
 4. [ ] Pick your board and your language set. Each firmware carries one set; you choose the language inside
    it later, on the device.
 
-    | Language set | Languages on the device | Paths A and B (ESP32-C3) | Path C (CYD) |
-    |---|---|---|---|
-    | **Standard** | English, Français, Deutsch, Español, Polski, Русский, Български | button **Install PocketOBI-BSL on ESP32-C3** | button **Install PocketOBI-BSL on CYD** |
-    | **Asia** | English, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt | **ESP32-C3** link in the "Asia firmware" line | **CYD** link in the same line |
+    | Language set | Languages on the device | On your board's row, click |
+    |---|---|---|
+    | **Standard** | English, Français, Deutsch, Español, Polski, Русский, Български | **Install standard** |
+    | **Asia** | English, 日本語, 한국어, 简体中文, 繁體中文, Tiếng Việt | **Install Asia** |
+
+    Paths A and B are the **ESP32-C3** row, path C is the **CYD** row.
 
     Polski, Русский and Български need firmware v1.1.0 or later. Missing yours, or a wrong word in one?
     [Offer a translation](https://github.com/TheRepairforge/PocketOBI-BSL/issues/new/choose).
@@ -369,6 +371,9 @@ Nothing to install: the firmware is flashed from the browser.
 
 **Moving around.** On the C3 board: turn the knob to move, push it to select, the **KO** button goes back. On
 the CYD: tap. If taps land in the wrong place, run **Tools > Settings > Calibrate touch** once.
+
+**CYD with a mirrored image** (text reads right to left)? Your board has the other screen: flash the ILI9341 build,
+see [step 12](#12-troubleshooting).
 
 **Board not detected?** On the ESP32-C3, hold the **BOOT** button while plugging it in. On Windows, the CYD may
 need the **CH340** USB driver. Try another cable: many USB cables only charge.
@@ -519,7 +524,7 @@ What it never does:
 | The battery never answers (path B) | The `V` wire on pin 8: re-check its joint, and that it does not touch pin 9. R2 really removed? |
 | The flash fails or the board is not seen | Battery unplugged? A data cable (try another one)? On the C3, hold BOOT while plugging in. |
 | The board seems dead after a flash | Hold BOOT, press RESET, release BOOT, and flash again. |
-| CYD: the image is mirrored or the colours look wrong | Some CYDs carry an ILI9341 screen instead of the ST7789. PocketOBI-BSL drives the ST7789 only for now: [open an issue](https://github.com/TheRepairforge/PocketOBI-BSL/issues) with a photo of the board's back. |
+| CYD: the image is mirrored or the colours look wrong | Some CYDs carry an ILI9341 screen instead of the ST7789. They have their own build since firmware v1.2.1: on the [web flasher](https://therepairforge.github.io/pocketobi/#flash-bsl), click **the ILI9341 build** (or **the ILI9341 Asia build**) in the note under the table, then run **Tools > Settings > Calibrate touch** once. Still wrong: [open an issue](https://github.com/TheRepairforge/PocketOBI-BSL/issues) with a photo of the board's back. |
 | An old 18 V battery without a charge-level button | Not supported: the reader cannot wake it. Some of those batteries have no data line at all. |
 | The reset runs, and the battery locks again | The reader reports a real fault and does not offer the reset again until it restarts. It is usually right. On a 36 V battery whose five visible cells look fine, the cause can be a low cell in the other bank, the one the battery only reports as a total (on one test battery, a single cell there sat at 2.46 V). Only opening the battery and measuring its cells finds it: a job for someone who knows how to handle lithium cells safely. |
 | CHECK, banks out of balance | Not a wiring problem: the two banks are at different voltages right now, usually a weak cell in one of them. Charge the battery and read again; if the gap stays, it needs a look inside. |
